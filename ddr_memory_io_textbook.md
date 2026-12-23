@@ -149,7 +149,14 @@ $$L_{\text{1bit}} = 15\,\text{cm/ns} \times 0.3125\,\text{ns} \approx \mathbf{4.
 > [!TIP]
 > **📜 歴史小話：Mark Horowitz と Rambus の衝撃（1990）── 何がそんなに凄かったのか？**
 > 1990 年、スタンフォード大学教授の **Mark Horowitz** は大学を休職し、**Mike Farmwald** とともに **Rambus Inc.** を創業した。当時「バス幅を広げて 33〜66 MHz で流す」のが常識だったメモリ業界に対し、2 人は **① 基板を伝送線路として終端する、② 振幅を `~0.8 V` へ極小化する（RSL：Rambus Signaling Level）、③ クロック両エッジ（DDR）で一気に `500〜800 MT/s` へ跳ぶ、④ チップ内 DLL/PLL でスキューを揃える、⑤ コマンドをパケット化する** という 10 年先を行く発想で **RDRAM**（NINTENDO 64、PS2、初期 Pentium 4 採用）を生み出した。
-> 結果として 2000 年代の PC 市場ではオープン規格かつ低コストな **JEDEC DDR** が勝利し、両者の間では半導体史に残る大規模な特許訴訟合戦にも発展した。だが技術史を振り返ると、**Horowitz らが RDRAM と後継 XDR（PS3 採用：差動 DRSL＋1 周期 8 ビット転送 ODR＋FlexPhase）で突きつけた物理設計思想そのものが、そのまま DDR1〜DDR5・GDDR の標準教科書となった**のである。
+> 結果として 2000 年代の PC 市場ではオープン規格かつ低コストな **JEDEC DDR** が勝利したが、技術史を振り返ると **Horowitz らが RDRAM と後継 XDR（PS3 採用：差動 DRSL＋1 周期 8 ビット転送 ODR＋FlexPhase）で突きつけた物理設計思想そのものが、そのまま DDR1〜DDR5・GDDR の標準教科書となった**のである。
+
+> [!TIP]
+> **📜 歴史コラム：Rambus 特許紛争（1992–2013）── 標準化団体のルールを変えた半導体史最大の法廷戦**
+> Rambus を語る上で外せないのが、2000 年代のメモリ業界を揺るがした「特許戦争（Patent Ambush 論争）」だ。
+> - **発端（1992–1996）**：Rambus は 1992〜1996 年に JEDEC に加盟し、SDRAM / DDR の標準化会議に参加していた。脱退後に JEDEC 規格が業界標準として定着すると、Rambus は「同期クロック・プログラマブル遅延・両エッジ転送・オンチップ PLL/DLL」等を覆う特許群を盾に、**Infineon・Hynix・Micron・Samsung** へ巨額のライセンス料を請求し全面訴訟へ突入した。
+> - **二転三転した法廷バトル**：相手方と米連邦取引委員会（**FTC**）は「標準会議で特許出願を伏せたまま規格化させ、後から権利行使した（Patent Hold-up / 待ち伏せ）」と主張。2001 年の Infineon 訴訟一審では陪審が詐欺を認定し、2006 年には FTC も独占禁止法違反と裁定した。ところが **2003 年の連邦巡回控訴裁（CAFC）** は「当時の JEDEC 規約は出願中特許の開示義務が曖昧だった」と詐欺認定を覆し、**2008 年の D.C. 巡回控訴裁** も「開示していれば JEDEC が別技術を選んだ十分証拠がない」として FTC 命令を破棄した（一方、別訴訟では Rambus 側の文書破棄＝証拠隠滅問題も激しく争われた）。
+> - **終結と現代への遺産（2010–2013）**：10 年超の消耗戦の末、Rambus は **Samsung（2010 年）・SK hynix（2013 年）・Micron（2013 年）** と包括ライセンス契約で順次和解した。この紛争を教訓に、**JEDEC・IEEE を含む世界中の標準化団体（SSO）は「標準策定中に出願中特許も含めて明示開示する」厳格な IPR / FRAND 規約へ抜本改訂**することとなり、今日の半導体標準化ルールそのものを形作ったのである。
 
 ---
 
@@ -423,6 +430,14 @@ $$H(s) = \underbrace{\frac{g_m R_L}{1 + g_m R_{\text{deg}}/2}}_{A_{\text{DC}}} \
 >   1. **外販ハード PHY IP の 2 大巨頭**：**Synopsys** と **Cadence** が DDR5 / LPDDR5X / GDDR7 / HBM4 の先端ノード PHY IP 市場を牽引（特に **Cadence は 2023 年に Rambus の SerDes・メモリ PHY IP 事業を買収**して体制を一気に強化）。
 >   2. **Rambus の現在地**：アナログ PHY IP 売却後は、データセンター向け **DDR5 サーバ DIMM チップセット（RCD / MRCD / MDB / PMIC）** と **HBM4/HBM4E デジタルコントローラ IP** のトッププレイヤーとして存在感を発揮している。
 >   3. **自社内製（In-House）＆ DRAM 側**：超巨大プレイヤー（**NVIDIA**［Dally/Poulton の系譜を継ぐ GDDR7・HBM・NVLink PHY］、**AMD、Apple、Intel、Qualcomm、Broadcom**）は最先端 PHY を自社設計しつつ、DRAM ダイ側の I/O・4-tap DFE・HBM4 ロジックベースダイは **SK hynix・Samsung・Micron** の 3 強が先頭を走っている。
+
+> [!TIP]
+> **📜 系譜コラム：高速 I/O 回路界を牽引した 4 人の学術系譜（Stanford・Berkeley・Toronto）**
+> 現代の高速 I/O・SerDes・メモリ PHY の研究者たちを辿ると、驚くほど少数の伝説的研究室へと収束する。
+> - **Deog-Kyoon Jeong（ソウル大）**：**UC Berkeley 博士（指導教官：David Hodges, 1989）**。**Silicon Image** を共同創業し、**TMDS（PanelLink）** を発明して世界中の **DVI / HDMI の物理層** を創った張本人。ソウル大で韓国の高速 I/O・DRAM 回路人材を大量に育てた重鎮でもある。
+> - **Behzad Razavi（UCLA）**：**Stanford 博士（指導教官：Bruce Wooley, 1992）** → AT&T Bell Labs / HP Labs → UCLA。世界で最も読まれるアナログ／RF／高速 CMOS 教科書群の著者であり、T-Coil（Galal & Razavi）や StrongARM・DFE・Equalizer の解説記事で世界中の回路屋の共通言語を築いた。
+> - **Sam Palermo（Texas A&M）**：**Stanford 博士（指導教官：Mark Horowitz, 2007）** → Intel（2006–2008）→ Texas A&M。まさに **Mark Horowitz 直系** の高速電気・光リンク研究者で、ISSCC ショートコースや等化回路教育の第一人者。
+> - **Anthony Chan Carusone（トロント大）**：**University of Toronto 博士（指導教官：David A. Johns, 2002）**。名著 *Analog Integrated Circuit Design*（Johns & Martin、第 2 版から共著）のトロントアナログ系譜であり、超高速 SerDes IP の雄 **Alphawave Semi の CTO** も兼務してアカデミアと 100G/200G+ 実シリコンを繋いでいる。
 
 ---
 
