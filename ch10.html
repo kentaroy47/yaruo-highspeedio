@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="light" data-icon-style="pixel">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第10章：帯域の極限 GDDR7 (PAM3) ＆ HBM4 (2048-bit) | やる夫で学ぶ高速メモリ I/O</title>
+  <link rel="icon" type="image/png" href="images/icon_yaruo_px.png">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --yaruo-bg: #fffbeb;
+      --yaruo-border: #f59e0b;
+      --yaruo-badge: #b45309;
+      --yaranaio-bg: #eef2ff;
+      --yaranaio-border: #4f46e5;
+      --yaranaio-badge: #3730a3;
+      --code-bg: #0f172a;
+      --code-fg: #e2e8f0;
+      --inline-code-bg: #e2e8f0;
+      --inline-code-fg: #b91c1c;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --accent: #60a5fa;
+      --accent-soft: #172554;
+      --yaruo-bg: #292013;
+      --yaruo-border: #d97706;
+      --yaruo-badge: #fbbf24;
+      --yaranaio-bg: #171d36;
+      --yaranaio-border: #6366f1;
+      --yaranaio-badge: #a5b4fc;
+      --code-bg: #020617;
+      --code-fg: #e2e8f0;
+      --inline-code-bg: #1e293b;
+      --inline-code-fg: #fca5a5;
+      --shadow: 0 4px 24px rgba(0, 0, 0, 0.45);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.78;
+      font-size: 15.5px;
+    }
+    #progress-bar {
+      position: fixed; top: 0; left: 0; height: 3px; width: 0%;
+      background: linear-gradient(90deg, #2563eb, #06b6d4, #10b981);
+      z-index: 1000; transition: width 0.08s linear;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 500;
+      height: 54px; padding: 0 18px;
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .brand-link {
+      display: flex; align-items: center; gap: 9px;
+      text-decoration: none; color: var(--text); min-width: 0;
+    }
+    .brand-link:hover { text-decoration: none; opacity: 0.88; }
+    .brand {
+      font-weight: 800; font-size: 14.5px; color: var(--text);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .brand-icon {
+      width: 28px; height: 28px; flex-shrink: 0; object-fit: contain;
+    }
+    .brand-icon.icon-px { image-rendering: pixelated; }
+    .brand-icon.icon-il { border-radius: 50%; border: 1.5px solid var(--yaruo-border); }
+    .edition-pill {
+      font-size: 10.5px; font-weight: 700; padding: 2.5px 8px; border-radius: 999px;
+      background: #dcfce7; color: #166534; border: 1px solid #86efac;
+      white-space: nowrap;
+    }
+    [data-theme="dark"] .edition-pill { background: #052e16; color: #86efac; border-color: #166534; }
+    .topbar-actions { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+    .btn {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 5.5px 10px; font-size: 12px; font-weight: 600;
+      cursor: pointer; transition: all 0.15s; text-decoration: none; display: inline-flex; align-items: center; gap: 4px;
+    }
+    .btn:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; }
+    .btn-primary {
+      background: var(--accent); color: #fff; border-color: var(--accent);
+    }
+    .btn-primary:hover { opacity: 0.92; color: #fff; }
+    #menu-toggle { display: none; }
+
+    /* Icon Mode Visibility Rules (pixel / illust / aa) */
+    [data-icon-style="pixel"] .icon-il { display: none !important; }
+    [data-icon-style="illust"] .icon-px { display: none !important; }
+    [data-icon-style="aa"] .dlg-icon,
+    [data-icon-style="aa"] .brand-icon,
+    [data-icon-style="aa"] .cast-icon { display: none !important; }
+
+    .layout {
+      max-width: 1380px; margin: 0 auto;
+      display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 28px;
+      padding: 24px 24px 80px;
+    }
+    .sidebar {
+      position: sticky; top: 74px; max-height: calc(100vh - 94px);
+      overflow-y: auto; padding: 16px 14px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; box-shadow: var(--shadow);
+    }
+    .sidebar-title {
+      font-size: 11px; font-weight: 800; text-transform: uppercase;
+      letter-spacing: 0.06em; color: var(--text-muted); margin: 0 0 8px 8px;
+    }
+    .sidebar-sep { border: none; border-top: 1px solid var(--border); margin: 10px 4px; }
+    .toc-link {
+      display: block; padding: 6px 10px; margin: 2px 0;
+      border-radius: 8px; text-decoration: none;
+      color: var(--text-muted); font-size: 12.6px; line-height: 1.4;
+      border-left: 3px solid transparent; transition: all 0.15s;
+    }
+    .toc-link:hover { background: var(--surface-2); color: var(--text); text-decoration: none; }
+    .toc-link.active {
+      background: var(--accent-soft); color: var(--accent);
+      border-left-color: var(--accent); font-weight: 700;
+    }
+
+    .content {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 34px 44px 52px;
+      box-shadow: var(--shadow); min-width: 0;
+    }
+    .breadcrumb {
+      font-size: 12.5px; color: var(--text-muted); margin-bottom: 14px;
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    }
+    .doc-title {
+      font-size: 27px; line-height: 1.3; margin: 0 0 8px;
+      background: linear-gradient(120deg, #1d4ed8, #0f766e);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    [data-theme="dark"] .doc-title {
+      background: linear-gradient(120deg, #60a5fa, #34d399);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .doc-subtitle { font-size: 15px; color: var(--text-muted); font-weight: 600; margin: 0 0 22px; }
+    .chapter-h2 {
+      font-size: 23px; margin: 6px 0 8px; padding-bottom: 8px;
+      border-bottom: 2px solid var(--accent); scroll-margin-top: 72px;
+    }
+    .all-page .chapter-h2 { margin-top: 42px; }
+    .chapter-tagline {
+      font-size: 14px; font-weight: 700; color: var(--accent);
+      margin: -2px 0 18px;
+    }
+    .chapter-h3 { font-size: 17.5px; margin: 28px 0 10px; color: var(--text); }
+    .section-divider { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
+    .md-p { margin: 12px 0; }
+    .md-list { margin: 10px 0 16px; padding-left: 24px; }
+    .md-list li { margin: 6px 0; }
+    .md-list ul { margin: 6px 0; padding-left: 20px; }
+    code {
+      background: var(--inline-code-bg); color: var(--inline-code-fg);
+      padding: 1.5px 5.5px; border-radius: 5px; font-size: 0.89em;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* Cover Cast & Chapter Cards */
+    .cast-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px; margin: 20px 0 24px;
+    }
+    .cast-card {
+      display: flex; align-items: center; gap: 14px; padding: 14px 16px;
+      border-radius: 12px; border: 1px solid var(--border);
+    }
+    .cast-card.yaruo { background: var(--yaruo-bg); border-color: var(--yaruo-border); }
+    .cast-card.yaranaio { background: var(--yaranaio-bg); border-color: var(--yaranaio-border); }
+    .cast-icon { width: 52px; height: 52px; flex-shrink: 0; object-fit: contain; }
+    .cast-icon.icon-px { image-rendering: pixelated; }
+    .cast-icon.icon-il { border-radius: 50%; border: 2px solid var(--border); }
+    .cast-title { font-weight: 800; font-size: 14px; margin-bottom: 3px; }
+    .cast-desc { font-size: 12.8px; color: var(--text-muted); line-height: 1.5; }
+
+    .hero-actions {
+      display: flex; gap: 12px; flex-wrap: wrap; margin: 18px 0 26px;
+    }
+    .hero-actions .btn { padding: 10px 18px; font-size: 14px; border-radius: 10px; }
+
+    .chap-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 14px; margin: 16px 0 24px;
+    }
+    .chap-card {
+      display: block; padding: 16px 18px; border-radius: 12px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      text-decoration: none; color: var(--text); transition: all 0.16s ease;
+    }
+    .chap-card:hover {
+      border-color: var(--accent); transform: translateY(-2px);
+      box-shadow: var(--shadow); text-decoration: none;
+    }
+    .chap-num {
+      font-size: 11px; font-weight: 800; color: var(--accent);
+      letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 4px;
+    }
+    .chap-name { font-size: 14.5px; font-weight: 800; line-height: 1.4; margin-bottom: 6px; }
+    .chap-sub { font-size: 12.2px; color: var(--text-muted); line-height: 1.5; }
+
+    /* Prev / Next Chapter Footer */
+    .pager {
+      display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px;
+      margin-top: 42px; padding-top: 24px; border-top: 1px solid var(--border);
+      align-items: stretch;
+    }
+    .pager-card {
+      display: flex; flex-direction: column; justify-content: center;
+      padding: 13px 16px; border-radius: 12px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      text-decoration: none; color: var(--text); transition: all 0.15s;
+    }
+    .pager-card:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; }
+    .pager-next { text-align: right; }
+    .pager-home { align-items: center; padding: 13px 18px; font-weight: 700; font-size: 13px; }
+    .pager-dir { font-size: 11px; font-weight: 800; color: var(--text-muted); margin-bottom: 3px; }
+    .pager-title { font-size: 13.5px; font-weight: 700; line-height: 1.35; }
+
+    /* Speech Cards: やる夫 & やらない夫 */
+    .dialogue {
+      display: flex; align-items: flex-start; gap: 14px;
+      margin: 18px 0; border-radius: 14px; padding: 14px 18px;
+      border-left: 4px solid; box-shadow: 0 2px 10px rgba(0,0,0,0.035);
+    }
+    .dialogue-yaruo { background: var(--yaruo-bg); border-color: var(--yaruo-border); }
+    .dialogue-yaranaio { background: var(--yaranaio-bg); border-color: var(--yaranaio-border); }
+    .dlg-icon { flex-shrink: 0; margin-top: 2px; }
+    .dlg-icon.icon-px {
+      width: 44px; height: 44px; image-rendering: pixelated; object-fit: contain;
+      background: transparent;
+    }
+    .dlg-icon.icon-il {
+      width: 54px; height: 54px; border-radius: 50%; object-fit: cover; background: #fff;
+      border: 2.5px solid var(--border); box-shadow: 0 2px 6px rgba(15,23,42,0.10);
+    }
+    .dialogue-yaruo .dlg-icon.icon-il { border-color: var(--yaruo-border); }
+    .dialogue-yaranaio .dlg-icon.icon-il { border-color: var(--yaranaio-border); }
+    .dlg-main { min-width: 0; flex: 1; }
+    .dlg-avatar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 5px; }
+    .dlg-kaomoji {
+      font-family: "MS PGothic", "ＭＳ Ｐゴシック", ui-monospace, Menlo, Consolas, monospace;
+      font-weight: 700; font-size: 12.5px; padding: 1.5px 7px;
+      border-radius: 6px; background: var(--surface); border: 1px solid var(--border);
+    }
+    .dlg-name { font-size: 12.5px; font-weight: 800; }
+    .dialogue-yaruo .dlg-name { color: var(--yaruo-badge); }
+    .dialogue-yaranaio .dlg-name { color: var(--yaranaio-badge); }
+    .dlg-bubble { font-size: 15px; }
+
+    .callout {
+      margin: 18px 0; padding: 14px 18px; border-radius: 10px;
+      border: 1px solid var(--border); border-left: 4px solid var(--accent);
+      background: var(--accent-soft);
+    }
+    .callout-badge {
+      font-size: 11px; font-weight: 800; letter-spacing: 0.08em;
+      color: var(--accent); margin-bottom: 6px;
+    }
+    .callout-tip { border-left-color: #0d9488; background: #f0fdfa; }
+    .callout-tip .callout-badge { color: #0f766e; }
+    [data-theme="dark"] .callout-tip { background: #042f2e; border-left-color: #2dd4bf; }
+    [data-theme="dark"] .callout-tip .callout-badge { color: #5eead4; }
+
+    .diagram-pre {
+      background: var(--code-bg); color: var(--code-fg);
+      padding: 16px 18px; border-radius: 10px; overflow-x: auto;
+      font-size: 12.5px; line-height: 1.5; margin: 16px 0;
+    }
+    .diagram-pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
+    .mermaid-card {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 18px; margin: 20px 0; overflow-x: auto; text-align: center;
+    }
+
+    .math-display {
+      overflow-x: auto; padding: 12px 16px; margin: 16px 0;
+      background: var(--surface-2); border-radius: 10px; text-align: center;
+    }
+    .katex { font-size: 1.04em; }
+
+    .fig-card {
+      margin: 24px 0; padding: 14px; border-radius: 12px;
+      background: var(--surface-2); border: 1px solid var(--border);
+    }
+    .fig-img-wrap {
+      position: relative; cursor: zoom-in; background: #ffffff;
+      border-radius: 8px; overflow: hidden; border: 1px solid #e2e8f0;
+      text-align: center;
+    }
+    .fig-img-wrap img {
+      max-width: 100%; height: auto; display: block; margin: 0 auto;
+      transition: transform 0.2s ease;
+    }
+    .fig-img-wrap:hover img { transform: scale(1.008); }
+    .zoom-hint {
+      position: absolute; right: 10px; bottom: 10px;
+      background: rgba(15, 23, 42, 0.78); color: #fff;
+      font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 6px;
+      opacity: 0; transition: opacity 0.15s;
+    }
+    .fig-img-wrap:hover .zoom-hint { opacity: 1; }
+    .fig-card figcaption {
+      margin-top: 10px; font-size: 13px; color: var(--text-muted); line-height: 1.65;
+    }
+
+    .table-wrap { overflow-x: auto; margin: 18px 0; border-radius: 10px; border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th { background: var(--surface-2); font-weight: 700; padding: 10px 12px; border-bottom: 2px solid var(--border); }
+    td { padding: 9px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    tr:last-child td { border-bottom: none; }
+
+    .drill-details {
+      margin: 18px 0; border: 1px solid var(--border); border-radius: 12px;
+      background: var(--surface-2); overflow: hidden;
+    }
+    .drill-details summary {
+      padding: 14px 18px; cursor: pointer; font-weight: 700;
+      background: var(--accent-soft); color: var(--accent); user-select: none;
+    }
+    .drill-body { padding: 14px 20px 18px; background: var(--surface); }
+
+    #lightbox {
+      display: none; position: fixed; inset: 0; z-index: 2000;
+      background: rgba(2, 6, 23, 0.92); padding: 28px;
+      flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+      cursor: zoom-out;
+    }
+    #lightbox.open { display: flex; }
+    #lightbox img {
+      max-width: 96vw; max-height: 82vh; border-radius: 8px;
+      background: #fff; box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+    }
+    #lightbox-cap {
+      color: #e2e8f0; font-size: 13.5px; max-width: 980px; text-align: center; line-height: 1.6;
+    }
+    #lightbox-cap a { color: #93c5fd; }
+    #lightbox-cap code { background: #1e293b; color: #fca5a5; }
+
+    @media (max-width: 960px) {
+      .layout { grid-template-columns: 1fr; padding: 14px 12px 60px; }
+      .content { padding: 22px 16px 40px; }
+      #menu-toggle { display: inline-flex; }
+      .sidebar {
+        display: none; position: fixed; top: 54px; left: 0; right: 0;
+        max-height: 70vh; z-index: 490; border-radius: 0 0 14px 14px;
+      }
+      .sidebar.open { display: block; }
+      .edition-pill, .hide-sm { display: none !important; }
+      .dialogue { gap: 10px; padding: 12px 13px; }
+      .dlg-icon.icon-px { width: 36px; height: 36px; }
+      .dlg-icon.icon-il { width: 42px; height: 42px; }
+      .pager { grid-template-columns: 1fr; }
+      .pager-next { text-align: left; }
+    }
+</style>
+</head>
+<body class="">
+  <div id="progress-bar"></div>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="menu-toggle" class="btn">☰ 目次</button>
+      <a class="brand-link" href="index.html">
+        <img class="brand-icon icon-px" src="images/icon_yaruo_px.png" alt="やる夫" width="28" height="28">
+        <img class="brand-icon icon-il" src="images/avatar_yaruo.png" alt="やる夫" width="28" height="28">
+        <span class="brand">やる夫で学ぶ高速メモリ I/O【全10章】</span>
+      </a>
+      <span class="edition-pill">OPEN EDITION</span>
+    </div>
+    <div class="topbar-actions">
+      <a class="btn hide-sm" href="all.html">📄 全章表示</a>
+      <button id="icon-toggle" class="btn" title="アイコン表示切替（ドット絵 / イラスト / AAのみ）">👾 ドット</button>
+      <a class="btn hide-sm" href="ddr_memory_io_textbook.md" download>MD</a>
+      <button id="theme-toggle" class="btn" title="ダーク／ライト切替">🌙</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="sidebar" id="sidebar" aria-label="目次">
+      <div class="sidebar-title">Chapters / 章別目次</div>
+<a class="toc-link" href="index.html">🏠 表紙・全体ロードマップ</a>
+<a class="toc-link" href="ch01.html">第1章：伝送線路とパッケージ寄生の物理</a>
+<a class="toc-link" href="ch02.html">第2章：DRAM 1T1C の回路物理と SDRAM → DDR1（1999〜）</a>
+<a class="toc-link" href="ch03.html">第3章：DDR2 の回路革命（2003〜）</a>
+<a class="toc-link" href="ch04.html">第4章：DDR3 の回路設計（2007〜）</a>
+<a class="toc-link" href="ch05.html">第5章：DDR4 POD12 の回路屋視点（2014〜）</a>
+<a class="toc-link" href="ch06.html">第6章：DDR4 PHY トランジスタ設計（前編：TX / RX）</a>
+<a class="toc-link" href="ch07.html">第7章：DDR4 PHY トランジスタ設計（後編：CLK / DQS）</a>
+<a class="toc-link" href="ch08.html">第8章：回路屋のサインオフ流儀とコントローラ協調（DFI 4.0）</a>
+<a class="toc-link" href="ch09.html">第9章：DDR5 DFE と LPDDR5 / 5X LVSTL + WCK の回路屋視点</a>
+<a class="toc-link active" href="ch10.html">第10章：帯域の極限 GDDR7 (PAM3) ＆ HBM4 (2048-bit)</a>
+<a class="toc-link" href="appendix.html">📊 比較表・卒業ドリル・参考文献</a>
+<hr class="sidebar-sep">
+<a class="toc-link" href="all.html">📄 全章まとめ表示（検索用）</a>
+    </nav>
+    <main class="content">
+      <div class="breadcrumb"><a href="index.html">表紙・目次</a> <span>/</span> <span>第 10 章</span></div><h2 id="sec-1" class="chapter-h2">第10章：帯域の極限 <code>GDDR7 (PAM3)</code> ＆ <code>HBM4 (2048-bit)</code></h2>
+<p class="chapter-tagline">── 「36 Gbps ナイキスト対決」「総 Pelgrom 面積 <code>8× vs 27×</code>」「HBM4 微細 RC インターポーザの真実」 ──</p>
+<div class="dialogue dialogue-yaruo"><img class="dlg-icon icon-px" src="images/icon_yaruo_px.png" alt="やる夫" width="44" height="44" loading="lazy"><img class="dlg-icon icon-il" src="images/avatar_yaruo.png" alt="やる夫" width="54" height="54" loading="lazy"><div class="dlg-main"><div class="dlg-avatar"><span class="dlg-kaomoji">（　＾ω＾）</span><span class="dlg-name">やる夫（初学者）</span></div><div class="dlg-bubble">「ラスト第 10 章だお！ GPU の <strong>GDDR7（PAM3）</strong> と AI の王者 <strong>HBM4（2048-bit）</strong> だけど……ちょっと待って！ PAM3 って NRZ よりアイ高さが半分（<code>-6.0 dB</code>）に減るんでしょ？ <strong>だったら 36 Gbps でもそのまま NRZ を使えばいいじゃないかお！？</strong>」</div></div></div>
+<div class="dialogue dialogue-yaranaio"><img class="dlg-icon icon-px" src="images/icon_yaranaio_px.png" alt="やらない夫（高速 I/O 回路屋）" width="44" height="44" loading="lazy"><img class="dlg-icon icon-il" src="images/avatar_yaranaio.png" alt="やらない夫（高速 I/O 回路屋）" width="54" height="54" loading="lazy"><div class="dlg-main"><div class="dlg-avatar"><span class="dlg-kaomoji">（　´_ゝ`）</span><span class="dlg-name">やらない夫（高速 I/O 回路屋）</span></div><div class="dlg-bubble">「超いい質問だ、やる夫！！ そこが <strong>『同一ビットレート（例：<code>36 Gbps/pin</code>）でのナイキスト周波数対決』</strong> だ！ 計算してみろ：」</div></div></div>
+<ul class="md-list"><li><strong>NRZ（1 bit/sym）@ 36 Gbps</strong>：シンボルレート <code>36 Gbaud</code> → ナイキスト周波数 <strong><code>f_Nyq = 18 GHz</code></strong>！</li><li><strong>GDDR7 PAM3（1.5 bit/sym = 3 bit / 2 sym）@ 36 Gbps</strong>：<code>24 Gbaud</code> → ナイキスト周波数 <strong><code>f_Nyq = 12 GHz</code></strong>！</li><li><strong>GDDR6X PAM4（2 bit/sym）@ 36 Gbps</strong>：<code>18 Gbaud</code> → ナイキスト周波数 <strong><code>f_Nyq = 9 GHz</code></strong>！</li></ul>
+<div class="dialogue dialogue-yaranaio"><img class="dlg-icon icon-px" src="images/icon_yaranaio_px.png" alt="やらない夫（高速 I/O 回路屋）" width="44" height="44" loading="lazy"><img class="dlg-icon icon-il" src="images/avatar_yaranaio.png" alt="やらない夫（高速 I/O 回路屋）" width="54" height="54" loading="lazy"><div class="dlg-main"><div class="dlg-avatar"><span class="dlg-kaomoji">（　´_ゝ`）</span><span class="dlg-name">やらない夫（高速 I/O 回路屋）</span></div><div class="dlg-bubble">「GPU のプリント基板＋パッケージ損失は <strong><code>12 GHz → 18 GHz</code> の間で <code>6 dB</code> 以上ドカンと急落</strong> するため、NRZ の <code>+6 dB</code> 優位が完全に吹き飛んで NRZ は脱落する！<br>一方、<strong><code>9 GHz → 12 GHz</code> の基板損失差は <code>3.5 dB</code> 未満</strong> に収まる。ところがピーク振幅（<code>VDDQ</code> 天井）制限の電圧モード送信機では、<strong>PAM4 のアイ高さは <code>1/3</code>（<code>-9.54 dB</code>）</strong> なのに対し <strong>PAM3 は <code>1/2</code>（<code>-6.02 dB</code>）</strong> と <strong><code>+3.52 dB</code> もアイが大きい</strong>！<br>さらに <strong>Pelgrom 則（<span class="math-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><msub><mi>V</mi><mrow><mi>o</mi><mi>s</mi></mrow></msub></msub><mo>∝</mo><mn>1</mn><mi mathvariant="normal">/</mi><msqrt><mrow><mi>W</mi><mi>L</mi></mrow></msqrt></mrow><annotation encoding="application/x-tex">\sigma_{V_{os}} \propto 1/\sqrt{WL}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6807em;vertical-align:-0.2501em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">σ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.22222em;">V</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1645em;"><span style="top:-2.357em;margin-left:-0.2222em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">os</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.143em;"><span></span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2501em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∝</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.1767em;vertical-align:-0.25em;"></span><span class="mord">1/</span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.9267em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord mathnormal" style="margin-right:0.13889em;">W</span><span class="mord mathnormal">L</span></span></span><span style="top:-2.8867em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewBox="0 0 400000 1080" preserveAspectRatio="xMinYMin slice"><path d="M95,702
+c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
+c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
+c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
+s173,378,173,378c0.7,0,35.3,-71,104,-213c68.7,-142,137.5,-285,206.5,-429
+c69,-144,104.5,-217.7,106.5,-221
+l0 -0
+c5.3,-9.3,12,-14,20,-14
+H400000v40H845.2724
+s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
+c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
+M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1133em;"><span></span></span></span></span></span></span></span></span></span>）</strong> でサンプラの総トランジスタ面積（＝RX 入力寄生容量！）を計算すると戦慄するぞ：</div></div></div>
+<ul class="md-list"><li><strong>PAM3</strong>：アイ高さ <code>1/2</code> → 1 個あたり面積 <strong><code>4×</code></strong> × スライサ <strong>2 個</strong> ＝ <strong>フロントエンド総面積 <code>8×</code></strong>！</li><li><strong>PAM4</strong>：アイ高さ <code>1/3</code> → 1 個あたり面積 <strong><code>9×</code></strong> × スライサ <strong>3 個</strong> ＝ <strong>フロントエンド総面積 <code>27×</code>（PAM3 のさらに <code>3.4 倍</code>！）</strong>！</li></ul>
+<p class="md-p">（※実際には <code>27×</code> も巨大化すると入力容量で 20 GHz 帯域が死ぬため、実機では小面積サンプラ＋スライサ個別オフセット校正 DAC が必須になる。また PAM3 の 2 セグメント SST 送信機は中間値 <code>&#x27;0&#x27;</code> 出力時に <code>2Z0 || 2Z0</code> のオンダイ分圧になり <span class="math-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mrow><mi>D</mi><mi>D</mi><mi>Q</mi></mrow></msub><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mn>4</mn><msub><mi>Z</mi><mn>0</mn></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">V_{DDQ}/(4Z_0)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0361em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.22222em;">V</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.2222em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.02778em;">DD</span><span class="mord mathnormal mtight">Q</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mord">/</span><span class="mopen">(</span><span class="mord">4</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07153em;">Z</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span></span> の DC 電流が流れる点も覚えておけ！）」</p>
+<figure class="fig-card"><div class="fig-img-wrap" data-zoom-src="images/fig_gddr7_pam3_vs_pam4_and_hbm4.png"><img src="images/fig_gddr7_pam3_vs_pam4_and_hbm4.png" alt="NRZ vs GDDR7 PAM3 vs GDDR6X PAM4 Eyes, PAM3 Schematic, and HBM4 2.5D Interposer" loading="lazy"><span class="zoom-hint">クリックで拡大</span></div><figcaption>図 10-1【物理チャネルアイ比較＋回路/構造図（文献引用）】：同一ピーク振幅 <span class="math-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mrow><mi>p</mi><mi>p</mi></mrow></msub></mrow><annotation encoding="application/x-tex">V_{pp}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9694em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.22222em;">V</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.2222em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">pp</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span></span> 下での <code>36 Gbps</code> 比較：(a) NRZ（<code>f_Nyq=18 GHz</code>, <code>1×</code> 面積）、(b) GDDR7 PAM3（<code>f_Nyq=12 GHz</code>, <code>2×4=8×</code> 総面積, <code>-6.0 dB</code> ★黄金比！）、(c) GDDR6X PAM4（<code>f_Nyq=9 GHz</code>, <code>3×9=27×</code> 総面積, <code>-9.5 dB</code>）。(d) GDDR7 PAM3 定インピーダンス 2 セグメント TX＆2 閾値 RX。(e) HBM4 2.5D シリコンインターポーザ断面（微細配線 <code>3 mm</code> の分布 RC 伝送）。（出典：JEDEC JESD239 / JESD270-4、Rambus PAM3 Technical Analysis、Micron 40 Gbps GDDR7 Demo、Synopsys/Cadence HBM4 Whitepapers）</figcaption></figure>
+<h3 class="chapter-h3">10.2 HBM3E / HBM4（2048-bit, <code>2+ TB/s</code>）：微細シリコンインターポーザの「真の物理」</h3>
+<div class="dialogue dialogue-yaruo"><img class="dlg-icon icon-px" src="images/icon_yaruo_px.png" alt="やる夫" width="44" height="44" loading="lazy"><img class="dlg-icon icon-il" src="images/avatar_yaruo.png" alt="やる夫" width="54" height="54" loading="lazy"><div class="dlg-main"><div class="dlg-avatar"><span class="dlg-kaomoji">（　＾ω＾）</span><span class="dlg-name">やる夫（初学者）</span></div><div class="dlg-bubble">「じゃあ最後の <strong>HBM4（JESD270-4, 2048 本並列！）</strong> は、配線がたった <code>3 mm</code> しかないから第 1 章の『理想的な集中定数 CMOS』に戻って超楽勝なんだおね！？」</div></div></div>
+<div class="dialogue dialogue-yaranaio"><img class="dlg-icon icon-px" src="images/icon_yaranaio_px.png" alt="やらない夫（高速 I/O 回路屋）" width="44" height="44" loading="lazy"><img class="dlg-icon icon-il" src="images/avatar_yaranaio.png" alt="やらない夫（高速 I/O 回路屋）" width="54" height="54" loading="lazy"><div class="dlg-main"><div class="dlg-avatar"><span class="dlg-kaomoji">（　´_ゝ`）</span><span class="dlg-name">やらない夫（高速 I/O 回路屋）</span></div><div class="dlg-bubble">「半分正解で、半分は甘いぞ！ ここが『素人解説』と『本物の回路屋』の決定的な分かれ目だ！</div></div></div>
+<ul class="md-list"><li><strong>なぜ <code>50 Ω</code> 並列 ODT を廃止できたのか？</strong><ul><li>もし 2048 ピンすべてに <code>50 Ω</code> ODT を入れたら DC 電力だけで <strong>数十ワット</strong> 爆発し、12〜16 段積みの DRAM が熱死する！</li><li>さらに <code>0.4〜0.8 µm</code> 幅の微細インターポーザ銅配線は、単位長抵抗が <span class="math-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>≈</mo><mrow><mn mathvariant="bold">30</mn><mtext>–</mtext><mn mathvariant="bold">70</mn><mtext> </mtext><mi mathvariant="bold">Ω</mi><mi mathvariant="bold">/</mi><mtext>mm</mtext></mrow></mrow><annotation encoding="application/x-tex">r \approx \mathbf{30\text{--}70\,\Omega/\text{mm}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4831em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">r</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathbf">30</span><span class="mord text"><span class="mord">–</span></span><span class="mord mathbf">70</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathbf">Ω/</span><span class="mord text"><span class="mord">mm</span></span></span></span></span></span></span>（<code>3 mm</code> で直列抵抗 <span class="math-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mtext>wire</mtext></msub><mo>≈</mo><mrow><mn mathvariant="bold">100</mn><mtext>–</mtext><mn mathvariant="bold">250</mn><mtext> </mtext><mi mathvariant="bold">Ω</mi></mrow><mo>≫</mo><mi>ω</mi><mi>L</mi></mrow><annotation encoding="application/x-tex">R_{\text{wire}} \approx \mathbf{100\text{--}250\,\Omega} \gg \omega L</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.00773em;">R</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3175em;"><span style="top:-2.55em;margin-left:-0.0077em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">wire</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7252em;vertical-align:-0.0391em;"></span><span class="mord"><span class="mord mathbf">100</span><span class="mord text"><span class="mord">–</span></span><span class="mord mathbf">250</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathbf">Ω</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≫</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">ω</span><span class="mord mathnormal">L</span></span></span></span></span>！）・隣接結合込み容量が <span class="math-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mtext>wire</mtext></msub><mo>≈</mo><mrow><mn mathvariant="bold">0.6</mn><mtext>–</mtext><mn mathvariant="bold">1.0</mn><mtext> </mtext><mtext>pF</mtext></mrow></mrow><annotation encoding="application/x-tex">C_{\text{wire}} \approx \mathbf{0.6\text{--}1.0\,\text{pF}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07153em;">C</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3175em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">wire</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathbf">0.6</span><span class="mord text"><span class="mord">–</span></span><span class="mord mathbf">1.0</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord text"><span class="mord">pF</span></span></span></span></span></span></span> もあるため、<strong>配線自身の直列抵抗が LC リンギング反射を自然減衰（RC ダンプ）してくれる</strong> んだ！</li></ul></li><li><strong>じゃあ HBM4 の本当の敵は何か？</strong><ul><li>実は無損失 <code>25 ps</code> の理想導線ではなく、<strong>Elmore 分布 RC 時定数 <span class="math-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>τ</mi><mrow><mi>R</mi><mi>C</mi></mrow></msub><mo>≈</mo><mn>80</mn><mtext>–</mtext><mn>120</mn><mtext> </mtext><mtext>ps</mtext><mo>∼</mo><mn>1</mn><mtext> </mtext><mtext>UI</mtext></mrow><annotation encoding="application/x-tex">\tau_{RC} \approx 80\text{--}120\,\text{ps} \sim 1\,\text{UI}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6331em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1132em;">τ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.1132em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.07153em;">RC</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">80</span><span class="mord text"><span class="mord">–</span></span><span class="mord">120</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord text"><span class="mord">ps</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∼</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord text"><span class="mord">UI</span></span></span></span></span></span>（<code>8–10 Gbps</code>）の強い RC なまり ＋ <code>0.4 µm</code> 間隔の極悪な容量性クロストーク ＋ 2048 本同時動作の IR ドロップ＆積層熱密度</strong> だ！</li><li>だから最新 HBM4（JESD270-4）は、素の CMOS インバータではなく <strong><code>50 Ω</code> 並列 ODT を廃した低振幅（<code>~0.7–0.9 V</code>）CMOS ＋ 容量結合 TX プリエンファシス ＋ 軽量 RX ピーク等化 ＋ 全ピン Deskew PI ＋ DBI ＋ GND シールド線 ＋ 3nm/5nm ロジックベースダイによる TSV 容量分離</strong> を総動員し、<strong><code>2048 bit × 8–10 Gbps = 2.0–2.5+ TB/s</code> をわずか <code>~0.4–0.7 pJ/bit</code></strong> で叩き出しているんだ！」</li></ul></li></ul>
+<div class="dialogue dialogue-yaruo"><img class="dlg-icon icon-px" src="images/icon_yaruo_px.png" alt="やる夫" width="44" height="44" loading="lazy"><img class="dlg-icon icon-il" src="images/avatar_yaruo.png" alt="やる夫" width="54" height="54" loading="lazy"><div class="dlg-main"><div class="dlg-avatar"><span class="dlg-kaomoji">（　＾ω＾）</span><span class="dlg-name">やる夫（初学者）</span></div><div class="dlg-bubble">「うわああああ……！！ HBM4 が『ただの理想導線』じゃなく <strong>『微細配線の高抵抗 <span class="math-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mtext>wire</mtext></msub></mrow><annotation encoding="application/x-tex">R_{\text{wire}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.00773em;">R</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3175em;"><span style="top:-2.55em;margin-left:-0.0077em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">wire</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span> が LC 反射を自然ダンプする代わりに、分布 RC なまりとクロストークを 2048 本同時制御する世界』</strong> だったとは……全 10 章通して 1 ミリも誤魔化しがない本物の回路屋チュートリアルだったお！！ もう完璧に頭の中で回路と波形が繋がったお！！」</div></div></div>
+<div class="callout callout-tip"><div class="callout-badge">HISTORY / 小話</div><p class="md-p"><strong>📜 歴史小話：Stanford 発の多値変調（1998–2000）と、AMD × SK hynix が賭けた HBM（2008–2015）</strong></p>
+<ul class="md-list"><li><strong>PAM4 → PAM3 への道</strong>：高速 CMOS チップ間通信での <strong>PAM4</strong> は、<strong>Ramin Farjad-Rad・Chih-Kong Ken Yang・Mark Horowitz・Thomas H. Lee</strong>（スタンフォード大学, 1998–2000）らが四半世紀以上前に先鞭をつけた。その後 2020 年に Micron と NVIDIA が <strong>GDDR6X</strong> で GPU メモリ初の PAM4 商用化に踏み切り、さらに 2024 年の <strong>GDDR7（JESD239）</strong> で帯域とアイ高さ・面積の黄金比 <strong>PAM3</strong> へと昇華した。</li><li><strong>HBM の逆転劇</strong>：2008 年頃、<strong>AMD の Joe Macri・Bryan Black</strong> らは「基板上の高速化だけでは GPU のメモリ電力が限界を迎える。<strong>細く速くではなく、太く遅く（Go Wide and Slow）</strong> 積むしかない」と考え、3D-TSV 技術を持つ <strong>SK hynix</strong> と共同で <strong>1024-bit 2.5D 積層メモリ（HBM）</strong> を開発。2013 年に JEDEC <strong>JESD235</strong> として標準化、2015 年の Radeon R9 Fury X で世界初投入した。当初は GPU 省電力化のための大胆な賭けだったが、10 年後に大規模 AI 計算の心臓部へと化けたのである！</li></ul></div>
+<hr class="section-divider"><nav class="pager" aria-label="章ナビゲーション"><a class="pager-card pager-prev" href="ch09.html"><span class="pager-dir">← 前のページ</span><span class="pager-title">第9章：DDR5 DFE と LPDDR5 / 5X LVSTL + WCK の回路屋視点</span></a><a class="pager-card pager-home" href="index.html">📚 表紙・目次</a><a class="pager-card pager-next" href="appendix.html"><span class="pager-dir">次のページ →</span><span class="pager-title">📊 比較表・卒業ドリル・参考文献</span></a></nav>
+    </main>
+  </div>
+
+  <div id="lightbox" role="dialog" aria-modal="true">
+    <img id="lightbox-img" src="" alt="">
+    <div id="lightbox-cap"></div>
+  </div>
+
+  <script>
+    const root = document.documentElement;
+    // Theme toggle
+    const themeBtn = document.getElementById('theme-toggle');
+    const savedTheme = localStorage.getItem('ddr-theme') || 'light';
+    root.setAttribute('data-theme', savedTheme);
+    themeBtn.textContent = savedTheme === 'dark' ? '☀️' : '🌙';
+    themeBtn.addEventListener('click', () => {
+      const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      localStorage.setItem('ddr-theme', next);
+      themeBtn.textContent = next === 'dark' ? '☀️' : '🌙';
+    });
+
+    // Icon Style toggle (pixel [default, Yaruo-DSP tribute] -> illust -> aa)
+    const iconModes = ['pixel', 'illust', 'aa'];
+    const iconLabels = { pixel: '👾 ドット', illust: '🎨 イラスト', aa: '📝 AAのみ' };
+    const iconBtn = document.getElementById('icon-toggle');
+    let curIcon = localStorage.getItem('ddr-icon-style') || 'pixel';
+    if (!iconModes.includes(curIcon)) curIcon = 'pixel';
+    root.setAttribute('data-icon-style', curIcon);
+    iconBtn.textContent = iconLabels[curIcon];
+    iconBtn.addEventListener('click', () => {
+      curIcon = iconModes[(iconModes.indexOf(curIcon) + 1) % iconModes.length];
+      root.setAttribute('data-icon-style', curIcon);
+      localStorage.setItem('ddr-icon-style', curIcon);
+      iconBtn.textContent = iconLabels[curIcon];
+    });
+
+    // Mobile TOC toggle
+    const sidebar = document.getElementById('sidebar');
+    document.getElementById('menu-toggle').addEventListener('click', () => sidebar.classList.toggle('open'));
+    sidebar.querySelectorAll('a').forEach(a => a.addEventListener('click', () => sidebar.classList.remove('open')));
+
+    // Reading progress (& ScrollSpy on all.html)
+    const bar = document.getElementById('progress-bar');
+    const isAllPage = document.body.classList.contains('all-page');
+    const headings = isAllPage ? Array.from(document.querySelectorAll('h2.chapter-h2')) : [];
+    const tocLinks = isAllPage ? Array.from(document.querySelectorAll('.toc-link[href^="#"]')) : [];
+    window.addEventListener('scroll', () => {
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      bar.style.width = (maxScroll > 0 ? (window.scrollY / maxScroll) * 100 : 0) + '%';
+      if (isAllPage && headings.length) {
+        let cur = headings[0]?.id;
+        for (const h of headings) {
+          if (h.getBoundingClientRect().top <= 110) cur = h.id;
+        }
+        tocLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + cur));
+      }
+    }, { passive: true });
+
+    // Lightbox (copies already KaTeX-rendered figcaption HTML!)
+    const lb = document.getElementById('lightbox');
+    const lbImg = document.getElementById('lightbox-img');
+    const lbCap = document.getElementById('lightbox-cap');
+    document.querySelectorAll('.fig-img-wrap').forEach(wrap => {
+      wrap.addEventListener('click', () => {
+        lbImg.src = wrap.dataset.zoomSrc;
+        const figcap = wrap.closest('figure')?.querySelector('figcaption');
+        lbCap.innerHTML = figcap ? figcap.innerHTML : '';
+        lb.classList.add('open');
+      });
+    });
+    lb.addEventListener('click', e => { if (e.target.tagName !== 'A') lb.classList.remove('open'); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') lb.classList.remove('open'); });
+  </script>
+
+</body>
+</html>
