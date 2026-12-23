@@ -197,8 +197,9 @@ CPU は何 GHz も出てるのに、DRAM の中身って実は遅いってよく
 この一連の行アクセス（`tRCD / tRP`）に `13〜15 ns` もかかる。だから DDR1 から DDR5 まで、DRAM アレイ内部の動作速度はずっと 200〜400 MHz 帯のまま変わっていない。」
 
 > [!TIP]
-> **📜 歴史小話：1T1C の父 Robert Dennard（1966）と、ピン数を半分にした Robert Proebsting（1973）**
-> トランジスタ微細化の「デナード則」で知られる IBM の **Robert H. Dennard** が 1966 年に 1 トランジスタ＋1 キャパシタの DRAM セルを発明（1968 年特許）するまで、メモリは 3T セルや磁気コアが主流だった。さらに 1973 年、Mostek 社の **Robert Proebsting** が **MK4096（4 Kbit DRAM）** でアドレスを行（`RAS`）と列（`CAS`）に時分割する**アドレス多重化**を考案し、22 ピン必要だったチップを安価な **16 ピン DIP** に収めた。半世紀後の DDR5 でも行・列アクセス（`tRCD / tRP`）が残る原型はこの 2 人の設計にある。
+> **📜 歴史小話：1T1C の父 Robert Dennard（1966）、Robert Proebsting（1973）、そして折り返しビット線の伊藤清男（1974–77）**
+> トランジスタ微細化の「デナード則」で知られる IBM の **Robert H. Dennard** が 1966 年に 1 トランジスタ＋1 キャパシタの DRAM セルを発明（1968 年特許）するまで、メモリは 3T セルや磁気コアが主流だった。1973 年には Mostek 社の **Robert Proebsting** が **MK4096（4 Kbit DRAM）** でアドレスを行（`RAS`）と列（`CAS`）に時分割する**アドレス多重化**を考案し、22 ピン必要だったチップを安価な **16 ピン DIP** に収めた。
+> そして 1974〜1977 年、日立製作所の **伊藤清男（Kiyoo Itoh）** らが相補ビット線 `BL / BL#` を並走させて同相ノイズを相殺する **折り返しビット線（Folded Bit-Line）** を実用化（1993 年 IEEE Donald O. Pederson Award 受賞）。64 Kbit 以降の全 DRAM で標準構造となり、`±50 mV` の微小信号を安定して読み出せる土台が完成した。
 
 `（　＾ω＾）` やる夫
 「えっ、中身は 200 MHz のままなのかお？ それでどうやって外のピンだけ DDR1 で 400 MT/s、DDR4 で 3200 MT/s も出してるんだお？」
@@ -208,7 +209,7 @@ CPU は何 GHz も出てるのに、DRAM の中身って実は遅いってよく
 
 1. **`Prefetch`（内部並列読出し）＋両エッジ（DDR）**：遅いアレイから 1 回でまとめて `2n` ビット（DDR2 は `4n`、DDR3/4 は `8n`、DDR5 は `16n`）を並列に吸い出し、出口の高速 MUX でクロックの立ち上がり・立ち下がり両エッジから吐き出す。
 2. **ソース同期ストローブ `DQS`**：データ `DQ[7:0]` のすぐ隣に等長配線で **`DQS`** を並走させ、基板の飛行時間や温度による遅延ズレを一緒に相殺する。
-3. **`SSTL-2`（2.5 V）出力段の直列ポリ抵抗（図 2-1b 左）**：MOSFET 単体で `34 Ω` を作ると、パッド電圧が動くたびに線形領域と飽和領域をまたいで $R_{on}$ が `±40%` も暴れる。だから出力抵抗の約 6 割（`~20 Ω`）を線形性の良い直列ポリ抵抗に持たせて非線形性を押さえ込む（ESD 電流の制限にも効く）。
+3. **`SSTL-2`（2.5 V）出力段の直列ポリ抵抗（図 2-1b 左）**：MOSFET 単体で `34 Ω` を作ると、パッド電圧が動くたびに線形領域と飽和領域をまたいで $R_{on}$ が `±40%` も暴れる。だから出力抵抗の約 6 割（`~20 Ω`）を線形性の良い直列ポリ抵抗に持たせて非線形性を押さえ込む（ESD 電流の制限にも効く）。なお **SSTL（Stub Series Terminated Logic）** 規格自体は、日立が IBM・NEC 等と協調して提案・標準化（JEDEC **JESD8-8**, 1996）したもので、DDR1〜DDR3 の約 15 年間にわたり PC・サーバメモリの外部 I/O 標準となった。
 
 `（　･∀･）` できる夫
 「ちょっと確認。`DQS` ってデータの真ん中でエッジが立つように、Write も Read も送信側が 90° ずらして送るんだよね？」
@@ -657,7 +658,7 @@ $$H(s) = \underbrace{\frac{g_m R_L}{1 + g_m R_{\text{deg}}/2}}_{A_{\text{DC}}} \
 > [!TIP]
 > **📜 歴史小話：TX FFE の Dally & Poulton（1996）と、東芝生まれの StrongARM ラッチ（1993→1996→2015）**
 > - **送信側 FFE**：銅線の高周波減衰を送信側の FIR フィルタで補う手法は、**William J. Dally**（元スタンフォード大学教授・現 NVIDIA Chief Scientist）と **John W. Poulton** が 1996–1997 年に 4 Gbps CMOS リンクで実証した論文が原点として知られる。
-> - **StrongARM ラッチのルーツ**：いま世界中の高速受信機や ADC で使われている StrongARM ラッチの原回路は、日本の **東芝（小林利昭氏ら / T. Kobayashi et al., *IEEE JSSC*, 1993）** が省電力センスアンプとして発表したものだ。その後、米 DEC 社の低消費電力 CPU **「StrongARM-110」**（**J. Montanaro et al., *IEEE JSSC*, 1996**）でチップ全体に採用されたことからこの愛称が広まり、2015 年の **Behzad Razavi** の解説記事で完全に定着した。
+> - **StrongARM ラッチのルーツ**：いま世界中の高速受信機や ADC で使われている StrongARM ラッチの原回路は、日本の **東芝（小林胤雄氏ら / Tsuguo Kobayashi et al., *IEEE JSSC*, 1993）** が省電力センスアンプとして発表したものだ。その後、米 DEC 社の低消費電力 CPU **「StrongARM-110」**（**J. Montanaro et al., *IEEE JSSC*, 1996**）でチップ全体に採用されたことからこの愛称が広まり、2015 年の **Behzad Razavi** の解説記事で完全に定着した。
 
 ---
 
@@ -807,15 +808,16 @@ $$\text{TJ}(\text{BER}) = \text{DJ} + 2 Q(\text{BER}) \sigma_{\text{RJ}}, \qquad
 > - **現在（2024–2026：3 層構造）**：
 >   1. **外販ハード PHY IP の 2 強**：**Synopsys** と **Cadence** が DDR5 / LPDDR5X / GDDR7 / HBM4 の先端ノード PHY IP を牽引（**Cadence は 2023 年に Rambus の SerDes・メモリ PHY IP 事業を買収**）。
 >   2. **Rambus の現在地**：アナログ PHY IP 売却後は、データセンター向け **DDR5 サーバ DIMM チップセット（RCD / MRCD / MDB / PMIC）** と **HBM4/HBM4E デジタルコントローラ IP** の大手として存在感を持つ。
->   3. **自社内製（In-House）＆ DRAM 側**：**NVIDIA**（Dally/Poulton の系譜を継ぐ GDDR7・HBM・NVLink PHY）、**AMD、Apple、Intel、Qualcomm、Broadcom** は最先端 PHY を自社設計し、DRAM ダイ側の I/O・4-tap DFE・HBM4 ロジックベースダイは **SK hynix・Samsung・Micron** の 3 強が先頭を走っている。
+>   3. **自社内製（In-House）＆ DRAM 側**：**NVIDIA**（Dally/Poulton の系譜を継ぐ GDDR7・HBM・NVLink PHY）、**AMD、Apple、Intel、Qualcomm、Broadcom** は最先端 PHY を自社設計し、DRAM ダイ側の I/O・4-tap DFE・HBM4 ロジックベースダイは **SK hynix・Samsung・Micron**（旧エルピーダを引き継ぐ日本拠点を含む）の 3 強が先頭を走っている。
 
 > [!TIP]
-> **📜 系譜コラム：高速 I/O 回路界を牽引した 4 人の学術系譜（Stanford・Berkeley・Toronto）**
+> **📜 系譜コラム：高速 I/O 回路界を牽引した学術・開発系譜（Stanford・Berkeley・Toronto・日本）**
 > 現代の高速 I/O・SerDes・メモリ PHY の研究者を辿ると、少数の研究室へ収束する。
 > - **Deog-Kyoon Jeong（ソウル大）**：**UC Berkeley 博士（指導教官：David Hodges, 1989）**。**Silicon Image** を共同創業し **TMDS（PanelLink）** を発明して **DVI / HDMI の物理層** を作った張本人。ソウル大で韓国の高速 I/O・DRAM 回路人材を多数育てた。
 > - **Behzad Razavi（UCLA）**：**Stanford 博士（指導教官：Bruce Wooley, 1992）** → AT&T Bell Labs / HP Labs → UCLA。アナログ／RF／高速 CMOS 教科書群の著者であり、T-Coil（Galal & Razavi）や StrongARM・DFE・Equalizer の解説記事で回路屋の共通言語を作った。
 > - **Sam Palermo（Texas A&M）**：**Stanford 博士（指導教官：Mark Horowitz, 2007）** → Intel（2006–2008）→ Texas A&M。**Mark Horowitz 直系** の高速電気・光リンク研究者で、ISSCC ショートコースや等化回路教育の第一人者。
 > - **Anthony Chan Carusone（トロント大）**：**University of Toronto 博士（指導教官：David A. Johns, 2002）**。名著 *Analog Integrated Circuit Design*（Johns & Martin、第 2 版から共著）の系譜であり、超高速 SerDes IP の **Alphawave Semi の CTO** も兼務してアカデミアと 100G/200G+ シリコンを繋いでいる。
+> - **田村泰孝（旧・富士通研究所 → 現 DXR Lab）**：メモリ規格本体ではなくチップ間高速 I/O（SerDes）側だが、現在の 56G / 112G / 224G PAM4 SerDes で世界の主流となった **ADC ベース受信機・Baud-Rate デジタル CDR** を、2000 年代後半〜2010 年代にトロント大（Ali Sheikholeslami 氏ら）との共同研究で初期から実証・牽引した日本人キープレイヤー。
 
 ---
 
@@ -990,9 +992,9 @@ CTLE は線形イコライザだから、高周波をブーストするときに
 ## 参考文献・引用一覧（References & Image Sources）
 
 1. **JEDEC 標準規格**:
-   - DDR4 SDRAM: **JESD79-4** / DDR5 SDRAM: **JESD79-5** / LPDDR4X: **JESD209-4B** / LPDDR5 & 5X: **JESD209-5** / GDDR7 SGRAM: **JESD239** / HBM1: **JESD235** (2013) / HBM4 DRAM: **JESD270-4** ([JEDEC Official Standards](https://www.jedec.org/)).
+   - SSTL: **JESD8-8** (1996) / DDR4 SDRAM: **JESD79-4** / DDR5 SDRAM: **JESD79-5** / LPDDR4X: **JESD209-4B** / LPDDR5 & 5X: **JESD209-5** / GDDR7 SGRAM: **JESD239** / HBM1: **JESD235** (2013) / HBM4 DRAM: **JESD270-4** ([JEDEC Official Standards](https://www.jedec.org/)).
 2. **基礎アナログ・高速 I/O 論文＆歴史的原典**:
-   - R. H. Dennard, *"Field-Effect Transistor Memory"*, **US Patent 3,387,286** (filed 1967, issued June 1968; invented 1966 at IBM) / R. Proebsting, Mostek **MK4096** (1973, multiplexed `RAS/CAS` 16-pin DRAM).
+   - R. H. Dennard, *"Field-Effect Transistor Memory"*, **US Patent 3,387,286** (filed 1967, issued June 1968; invented 1966 at IBM) / R. Proebsting, Mostek **MK4096** (1973, multiplexed `RAS/CAS` 16-pin DRAM) / K. Itoh (Hitachi), Folded Data-Line Architecture (1974–1977; IEEE Donald O. Pederson Award, 1993) & *VLSI Memory Chip Design* (Springer, 2001).
    - F. M. Gardner, *"Charge-Pump Phase-Lock Loops"*, **IEEE Transactions on Communications**, Vol. COM-28, No. 11, pp. 1849–1858, Nov. 1980, [DOI: 10.1109/TCOM.1980.1094619](https://doi.org/10.1109/TCOM.1980.1094619).
    - S. Kasturia & J. H. Winters, *"Techniques for High-Speed Implementation of Nonlinear Cancellation"*, **IEEE JSAC**, Vol. 9, No. 5, pp. 711–717, June 1991（投機的・Loop-Unrolled DFE の原典）.
    - T. Kobayashi et al. (Toshiba), *"A Current-Controlled Latch Sense Amplifier and a Static Power-Saving Input Buffer for Low-Power Architecture"*, **IEEE JSSC**, Vol. 28, No. 4, pp. 523–527, Apr. 1993 / J. Montanaro et al. (DEC), *"A 160-MHz, 32-b, 0.5-W CMOS RISC Microprocessor"*, **IEEE JSSC**, Nov. 1996（StrongARM ラッチの原点と定着）.
