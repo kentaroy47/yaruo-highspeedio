@@ -2,7 +2,7 @@
 ## ── 伝送線路とパッケージ寄生から CMOS 回路設計、DDR1〜DDR5・LPDDR5X・GDDR7・HBM4 まで ──
 
 > [!NOTE]
-> **この読み物について（全 11 章［第0章〜第10章］・図表 23 枚・卒業実戦ドリル全 20 問・JEDEC / IEEE 一次論文引用付き）**
+> **この読み物について（全 11 章［第0章〜第10章］・図表 25 枚・動かせる体験デモ 8 本・卒業実戦ドリル全 20 問・JEDEC / IEEE 一次論文引用付き）**
 > デジタルの `0 / 1` と基本の Verilog しか知らない初心者（やる夫）が、現役の高速 I/O 回路屋（やらない夫）たちと一緒に、伝送線路の物理から CMOS トランジスタ設計、DDR1〜DDR5・LPDDR5X・GDDR7・HBM4 までを会話形式で一気に学ぶチュートリアルです。
 > アナログや高周波がまったく初めての方は、まず **第 0 章（5 分サバイバル基礎）** からどうぞ！
 
@@ -105,6 +105,9 @@ flowchart LR
    - **使う場所**：受信イコライザ（CTLE）、Phase Interpolator（CML PI）、ZQ のカレントミラー。
 3. **基板バイアス効果（Body Effect）**：NMOS のソース電位が GND（基板）より浮き上がると（$V_{SB} \gt 0$）、スイッチが入りにくくなって実効しきい値 $V_{th}$ が上がってしまう現象（第 2 章の DRAM セルや第 9 章の LPDDR5 で効いてくる）。
 
+![Chapter 0 Basics: DDR Timing, S-Parameters Port Map, and MOSFET Linear vs Saturation](images/pub_ch0_basics_waves_mos.png)
+*図 0-1【第 0 章 基礎図解（前編）】：(a) DDR4-3200 でクロック `1.6 GHz` の立ち上がり・立ち下がり両エッジを使う時間関係（`1 tCK = 2 UI`）、(b) S パラメータ（通過 $S_{21}$・反射 $S_{11}$・近端/遠端クロストーク $S_{31}/S_{41}$）のポート方向マップ、(c) MOSFET の線形領域（可変抵抗 $R_{on}$）と飽和領域（定電流アンプ $g_m$）の使い分け。*
+
 ### 0.4 シングルエンド vs 差動、そしてメモリバスの全体像
 
 `（　･∀･）` できる夫
@@ -116,7 +119,10 @@ flowchart LR
 
 - **データ線 `DQ`（64 本）＝シングルエンド（1 本線）**：ピン数を節約するため 1 本で送り、受信側で基準電圧 **`Vref`** と比べて `0 / 1` を決める。
 - **クロック `CK` ＆ ストローブ `DQS`＝差動（2 本ペア `_t / _c`）**：タイミングの要（かなめ）だけは 2 本ペアにして、共通ノイズを引き算で消す。
-- **バスの単位と `Hi-Z`**：PC の DDR4 チャネルは `DQ 64 本` ＝ **`8 Byte Lanes`（1 バイト＝`DQ[7:0] + DQS_t/c`）** で構成され、基板上のメモリモジュールが **DIMM**、その中の独立した選択単位が **Rank** だ。なお誰も信号を出していない待機状態（出力スイッチが両方 OFF で宙ぶらりん）を **`Hi-Z`（ハイインピーダンス）** と呼ぶ。
+- **バスの単位と `Hi-Z`**：PC の DDR4 チャネルは `DQ 64 本` ＝ **`8 Byte Lanes`（1 バイト＝`DQ[7:0] + DQS_t/c`）** で構成され、基板上のメモリモジュールが **DIMM**、その中の独立した選択単位が **Rank** だ。なお誰も信号を出していない待機状態（出力スイッチが両方 OFF で宙ぶらりん）を **`Hi-Z`（ハイインピーダンス）** と呼ぶ（**図 0-2**）。
+
+![Chapter 0 Bus Hierarchy: Single-Ended vs Differential, 3-State Hi-Z Driver, and Channel/DIMM/Rank/Byte-Lane](images/pub_ch0_bus_diff_hiz.png)
+*図 0-2【第 0 章 基礎図解（後編）】：(a) シングルエンド（`DQ` 1 本＋`Vref`）と差動ペア（`DQS_t/c` 引き算による共通ノイズ相殺）の違い、(b) 出力ドライバの 3 状態（`'1'`・`'0'`・両方スイッチ OFF で他チップに道を譲る `Hi-Z`）、(c) CPU の `1 Channel (64-bit)` → `DIMM` 基板 → `Rank 0 / Rank 1`（`CS_n` 選択と非選択側 `Hi-Z`）→ `8 Byte Lanes` の全体階層。*
 
 `（　＾ω＾）` やる夫
 「よし、この 4 つが頭に入っただけでだいぶ見晴らしがよくなったお！ じゃあ本編の第 1 章へいくお！」
@@ -262,6 +268,8 @@ $$L_{\text{1bit}} = 15\,\text{cm/ns} \times 0.3125\,\text{ns} \approx \mathbf{4.
 
 `（　´_ゝ`）` やらない夫
 「そういうことだ。よし、これで道具が揃ったから、第 2 章で相手の DRAM の中身を覗きにいこう。」
+
+<!-- DEMO:refl_odt_eye -->
 
 ---
 
@@ -546,6 +554,8 @@ $$\Gamma_{\text{fork}} = \frac{25\,\Omega - 50\,\Omega}{25\,\Omega + 50\,\Omega}
 ![Write Leveling Timing and 1:1 Regulated-Mirror ZQ Calibration Analog Circuit](images/pub_ch4_wl_and_zq_circuit.png)
 *図 4-1【回路図＆タイミング図】：(a) DDR3/DDR4 Write Leveling（`MR1[7]=1`）の `DQS` 位相スイープと `DQ[0]` フィードバック、および実務上の 2 つの注意点（多数決フィルタ・Modulo `1 tCK` 曖昧性）、(b) 外付け精密抵抗 `R_ZQ = 240 Ω ±1%` を基準にした 1:1 レギュレートミラー ZQ 校正アナログ回路。*
 
+<!-- DEMO:write_leveling -->
+
 ### 4.2 そもそも ZQ 校正（ZQcal）はなぜ要るのか？ ── 動作手順、`240 Ω` の理由、回路の注意点
 
 `（　＾ω＾）` やる夫
@@ -664,6 +674,8 @@ $$\Gamma_{\text{fork}} = \frac{25\,\Omega - 50\,\Omega}{25\,\Omega + 50\,\Omega}
 
 `川 ﾟ -ﾟ)` 長門
 「すると `DQ[7:0] + DBI_n` の計 9 ピンのうち、`'0'` になる本数は最悪でも **4 本以下** に抑えられる（全ビット `0000_0000` なら反転＋`DBI_n=0` で `'0'` は 1 本のみ）。ランダムデータでも平均 `'0'` 比率が `50% → 約 36.3%`（9 ピン中平均 `3.27 本`）へ下がり、1 ピンあたりの平均消費電流は **`約 5.0 mA/pin`** と SSTL-15（常時 `12.4 mA/pin`）の半分以下、最大 SSN 電流も半分以下になる。」
+
+<!-- DEMO:pod12_dbi -->
 
 ### 5.2 POD12 で実際にハマる 3 つの落とし穴（図 5-1）
 
@@ -832,6 +844,8 @@ $$H(s) = \underbrace{\frac{g_m R_L}{1 + g_m R_{\text{deg}}/2}}_{A_{\text{DC}}} \
 `（　＾ω＾）` やる夫
 「ほえー！ 回路図のすぐ横にボード線図があると、『低周波は抵抗ブレーキ、高周波はコンデンサ近道』も `0.8 V` 負荷の意味も全部つながるお！」
 
+<!-- DEMO:tx_rx_eq -->
+
 ### 6.3 ③ `StrongARM` ラッチの 4 段階動作とキックバック遮断
 
 `（　＾ω＾）` やる夫
@@ -862,6 +876,8 @@ $$H(s) = \underbrace{\frac{g_m R_L}{1 + g_m R_{\text{deg}}/2}}_{A_{\text{DC}}} \
 
 `（　´_ゝ`）` やらない夫
 「それをやると **キックバック雑音（Kickback Noise）** で痛い目に遭うぞ。図 6-4(a) の赤い破線矢印（`$C_{gd}$ キックバック`）と、次の **図 6-5(d)** の緑アイのど真ん中（`t ≈ 208 ps`）を見てみろ。」
+
+<!-- DEMO:strongarm_stepper -->
 
 ### 6.4 実チャネルでの TX FFE ＆ RX CTLE アイ比較（キックバックの確認）
 
@@ -973,6 +989,8 @@ $$V_{\text{out}}(t) \propto (16 - w)\cos(\omega t) + w\sin(\omega t) = \sqrt{(16
 ![Clocking Subsystem Behavioral Summary and Symmetric Layout Concept](images/pub_clk_pll_pi_summary.png)
 *図 7-4【物理モデル解析＆レイアウト概念図】：(a) 64-Step CML PI 位相遷移（0〜360° 単調）、(b) 象限ごとの INL 波打ち（線形重みの幾何 S 字に加え、エッジが速い Fast コーナーほど第 3 高調波で波打ちが増える）、(c) Ring-VCO 位相雑音の PLL ハイパス整形と Gardner 限界（理論出典：F. M. Gardner, IEEE TCOM, 1980, [DOI: 10.1109/TCOM.1980.1094619](https://doi.org/10.1109/TCOM.1980.1094619)）、(d) 寄生容量一致を狙う鏡面対称ユニットセル配置。*
 
+<!-- DEMO:pi_mixer -->
+
 > [!TIP]
 > **📜 歴史小話：Gardner（1980）の安定条件と、Mark Horowitz 研究室の Phase Interpolator（1997）**
 > - PLL 帯域の上限 $f_{\text{UGF}} \le f_{\text{ref}}/10$ は、**Floyd M. Gardner** が 1980 年の論文（*IEEE TCOM*）で導いた離散時間安定条件が 45 年以上経った今も使われている。
@@ -1004,6 +1022,8 @@ $$V_{\text{out}}(t) \propto (16 - w)\cos(\omega t) + w\sin(\omega t) = \sqrt{(16
 
 `（　＾ω＾）` やる夫
 「ほえー、図 7-5 の赤い Hi-Z リンギングが全部消えて、下の `dqs_gated` に綺麗な 4 パルスだけ残ってるお。仕組みがわかるとスッキリするお。」
+
+<!-- DEMO:dqs_gate -->
 
 ---
 
@@ -1085,6 +1105,8 @@ $$\text{TJ}(\text{BER}) = \text{DJ} + 2 Q(\text{BER}) \sigma_{\text{RJ}}, \qquad
 
 `（　＾ω＾）` やる夫
 「しかも目標の `10⁻¹⁶` の高さで、バスタブの横幅が JEDEC の赤マスク（`0.20 UI`）より広ければサインオフ合格ってことだおな。これでもうバスタブカーブは怖くないお！」
+
+<!-- DEMO:bathtub_dj_rj -->
 
 `ﾘ*´∀｀)` ハルヒ
 「ちょっと休憩がてら聞きたいんだけどさ、こういうメモリ通信の PHY って、歴史的にどの会社や研究室が引っ張ってきたの？」

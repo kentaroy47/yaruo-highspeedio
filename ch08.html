@@ -353,6 +353,117 @@
     .drill-details summary:hover { opacity: 0.9; }
     .drill-body { padding: 12px 18px 14px; background: var(--surface); border-top: 1px solid var(--border); }
 
+    /* Interactive Toggleable Demo Cards */
+    .demo-card {
+      margin: 22px 0; border: 1.5px solid var(--accent); border-radius: 12px;
+      background: var(--surface); overflow: hidden; box-shadow: var(--shadow);
+    }
+    .demo-card summary {
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+      padding: 12px 16px; cursor: pointer; user-select: none; list-style: none;
+      background: var(--accent-soft); transition: filter 0.15s;
+    }
+    .demo-card summary::-webkit-details-marker { display: none; }
+    .demo-card summary:hover { filter: brightness(0.97); }
+    .demo-badge {
+      display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: 0.04em;
+      padding: 3px 9px; border-radius: 999px; background: var(--accent); color: #ffffff;
+      flex-shrink: 0;
+    }
+    .demo-title { font-weight: 800; font-size: 14.5px; color: var(--text); flex: 1; min-width: 180px; }
+    .demo-cta {
+      font-size: 12px; font-weight: 700; color: var(--accent);
+      padding: 3px 10px; border-radius: 999px; border: 1px solid var(--accent);
+      background: var(--surface); flex-shrink: 0;
+    }
+    .demo-body { padding: 14px 16px 16px; border-top: 1px solid var(--border); background: var(--surface); }
+    .demo-hint {
+      margin: 0 0 12px; font-size: 13px; color: var(--text-muted);
+      background: var(--surface-2); padding: 8px 12px; border-radius: 8px;
+      border-left: 3px solid var(--accent);
+    }
+    .demo-toolbar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px;
+    }
+    .demo-group {
+      display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px;
+      padding: 5px 8px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--border);
+    }
+    .demo-group-label { font-size: 11.5px; font-weight: 700; color: var(--text-muted); margin-right: 2px; }
+    .demo-btn {
+      font-family: inherit; font-size: 12.5px; font-weight: 700;
+      padding: 5px 10px; border-radius: 7px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); cursor: pointer;
+      transition: background 0.12s, border-color 0.12s, color 0.12s;
+    }
+    .demo-btn:hover { border-color: var(--accent); }
+    .demo-btn.is-active { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+    .demo-btn.is-danger { background: #dc2626; color: #ffffff; border-color: #dc2626; }
+    .demo-btn.is-success { background: #15803d; color: #ffffff; border-color: #15803d; }
+    .demo-slider-wrap {
+      display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700;
+      padding: 5px 10px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .demo-slider-wrap input[type="range"] { width: 125px; accent-color: var(--accent); cursor: pointer; }
+    .demo-val {
+      font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 800;
+      color: var(--accent); min-width: 58px; text-align: right;
+    }
+    .demo-bit-row { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+    .demo-bit-btn {
+      width: 38px; height: 40px; border-radius: 8px; border: 1.5px solid var(--border);
+      background: var(--surface); color: var(--text); cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-family: "JetBrains Mono", monospace; font-weight: 800; line-height: 1.1;
+    }
+    .demo-bit-btn small { font-size: 9px; font-weight: 600; opacity: 0.75; }
+    .demo-bit-btn.bit-1 { background: #dbeafe; border-color: #2563eb; color: #1e3a8a; }
+    .demo-bit-btn.bit-0 { background: #fee2e2; border-color: #dc2626; color: #991b1b; }
+    [data-theme="dark"] .demo-bit-btn.bit-1 { background: #1e3a8a; border-color: #60a5fa; color: #dbeafe; }
+    [data-theme="dark"] .demo-bit-btn.bit-0 { background: #7f1d1d; border-color: #f87171; color: #fee2e2; }
+    .demo-canvas-wrap {
+      width: 100%; border-radius: 8px; overflow: hidden;
+      border: 1px solid var(--border); background: var(--surface-2);
+    }
+    .demo-canvas { display: block; width: 100%; }
+    .demo-split {
+      display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; align-items: stretch;
+    }
+    .demo-metrics {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px; margin-top: 10px;
+    }
+    .demo-metric {
+      padding: 8px 11px; border-radius: 8px; background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .demo-metric-label { font-size: 11px; font-weight: 700; color: var(--text-muted); }
+    .demo-metric-val {
+      font-family: "JetBrains Mono", monospace; font-size: 14.5px; font-weight: 800;
+      color: var(--text); margin-top: 2px;
+    }
+    .demo-metric.is-pass { border-color: #16a34a; background: rgba(22,163,74,0.10); }
+    .demo-metric.is-pass .demo-metric-val { color: #15803d; }
+    [data-theme="dark"] .demo-metric.is-pass .demo-metric-val { color: #4ade80; }
+    .demo-metric.is-fail { border-color: #dc2626; background: rgba(220,38,38,0.10); }
+    .demo-metric.is-fail .demo-metric-val { color: #dc2626; }
+    [data-theme="dark"] .demo-metric.is-fail .demo-metric-val { color: #f87171; }
+    .demo-metric.is-warn { border-color: #ea580c; background: rgba(234,88,12,0.10); }
+    .demo-metric.is-warn .demo-metric-val { color: #c2410c; }
+    [data-theme="dark"] .demo-metric.is-warn .demo-metric-val { color: #fb923c; }
+    .demo-note {
+      margin-top: 10px; padding: 9px 12px; border-radius: 8px; font-size: 12.8px; line-height: 1.55;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+    }
+    .demo-note.is-pass { border-left: 4px solid #16a34a; }
+    .demo-note.is-fail { border-left: 4px solid #dc2626; }
+    .demo-note.is-warn { border-left: 4px solid #ea580c; }
+    @media (max-width: 680px) {
+      .demo-split { grid-template-columns: 1fr; }
+      .demo-slider-wrap input[type="range"] { width: 100px; }
+    }
+
     #lightbox {
       display: none; position: fixed; inset: 0; z-index: 2000;
       background: rgba(2, 6, 23, 0.92); padding: 28px;
@@ -458,6 +569,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <div class="dialogue dialogue-nagato"><div class="dlg-avatar"><span class="dlg-kaomoji">川 ﾟ -ﾟ)</span><span class="dlg-name">長門有希</span></div><div class="dlg-bubble">「<span class="math-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi></mrow><annotation encoding="application/x-tex">Q</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">Q</span></span></span></span></span> 値は目標 BER が深くなるほど大きくなる（<span class="math-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><msup><mn>0</mn><mrow><mo>−</mo><mn>3</mn></mrow></msup><mo>→</mo><mi>Q</mi><mo>=</mo><mn>3.09</mn></mrow><annotation encoding="application/x-tex">10^{-3} \to Q = 3.09</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">3</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">Q</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3.09</span></span></span></span></span>、<span class="math-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><msup><mn>0</mn><mrow><mo>−</mo><mn>12</mn></mrow></msup><mo>→</mo><mi>Q</mi><mo>=</mo><mn>7.03</mn></mrow><annotation encoding="application/x-tex">10^{-12} \to Q = 7.03</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">12</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">Q</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">7.03</span></span></span></span></span>、<span class="math-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><msup><mn>0</mn><mrow><mo>−</mo><mn>16</mn></mrow></msup><mo>→</mo><mi>Q</mi><mo>=</mo><mn>8.22</mn></mrow><annotation encoding="application/x-tex">10^{-16} \to Q = 8.22</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">16</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">Q</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">8.22</span></span></span></span></span>）。だから図 8-2(c) の赤線のようにランダムジッタ <span class="math-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mtext>RJ</mtext></msub></mrow><annotation encoding="application/x-tex">\sigma_{\text{RJ}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">σ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">RJ</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span> が大きいと、<strong>1,000 ビットのアイ（<code>10⁻³</code>）では広く見えていても、<code>10⁻¹⁶</code> まで降りる前に壁同士がぶつかって底が完全に閉じる</strong>。」</div></div>
 <div class="dialogue dialogue-dekiruo"><div class="dlg-avatar"><span class="dlg-kaomoji">（；･∀･）</span><span class="dlg-name">できる夫</span></div><div class="dlg-bubble">「うわ……見た目（<code>10⁻³</code>）だけじゃランダムジッタの地雷を見抜けないのか。だから <code>DJ</code> と <code>RJ</code> を分けてバスタブを引くんだね。」</div></div>
 <div class="dialogue dialogue-yaruo"><div class="dlg-avatar"><span class="dlg-kaomoji">（　＾ω＾）</span><span class="dlg-name">やる夫</span></div><div class="dlg-bubble">「しかも目標の <code>10⁻¹⁶</code> の高さで、バスタブの横幅が JEDEC の赤マスク（<code>0.20 UI</code>）より広ければサインオフ合格ってことだおな。これでもうバスタブカーブは怖くないお！」</div></div>
+<details class="demo-card" data-demo="bathtub_dj_rj"><summary><span class="demo-badge">🧪 動かして体感</span><span class="demo-title">アイパターン ⇔ バスタブカーブ（DJ vs RJ と 10⁻¹⁶ の罠）</span><span class="demo-cta">開いて触る ▼</span></summary><div class="demo-body"><p class="demo-hint">（　´_ゝ`）「RJ の罠」ボタンを押してみろ。上の 1,000 ビットアイは開いて見えるのに、下の 10⁻¹⁶ は完全に閉じるぞ。</p><div class="demo-mount"></div></div></details>
 <div class="dialogue dialogue-haruhi"><div class="dlg-avatar"><span class="dlg-kaomoji">ﾘ*´∀｀)</span><span class="dlg-name">涼宮ハルヒ</span></div><div class="dlg-bubble">「ちょっと休憩がてら聞きたいんだけどさ、こういうメモリ通信の PHY って、歴史的にどの会社や研究室が引っ張ってきたの？」</div></div>
 <div class="dialogue dialogue-nagato"><div class="dlg-avatar"><span class="dlg-kaomoji">川 ﾟ -ﾟ)</span><span class="dlg-name">長門有希</span></div><div class="dlg-bubble">「1990 年代から現在までの業界勢力図と、高速 I/O 回路界の主な学術系譜を提示する。」</div></div>
 <div class="callout callout-tip"><div class="callout-badge">HISTORY / 小話</div><p class="md-p"><strong>📜 業界小話：過去〜現在のメモリ通信 PHY は誰がリードしているのか</strong></p>
@@ -485,6 +597,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
       root.setAttribute('data-theme', next);
       localStorage.setItem('ddr-theme', next);
       themeBtn.textContent = next === 'dark' ? '☀️' : '🌙';
+      window.dispatchEvent(new CustomEvent('ddr-theme-change', { detail: { theme: next } }));
     });
 
     // Mobile TOC toggle
@@ -524,6 +637,6 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
     lb.addEventListener('click', e => { if (e.target.tagName !== 'A') lb.classList.remove('open'); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape') lb.classList.remove('open'); });
   </script>
-
+  <script defer src="demos.js"></script>
 </body>
 </html>

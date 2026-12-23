@@ -353,6 +353,117 @@
     .drill-details summary:hover { opacity: 0.9; }
     .drill-body { padding: 12px 18px 14px; background: var(--surface); border-top: 1px solid var(--border); }
 
+    /* Interactive Toggleable Demo Cards */
+    .demo-card {
+      margin: 22px 0; border: 1.5px solid var(--accent); border-radius: 12px;
+      background: var(--surface); overflow: hidden; box-shadow: var(--shadow);
+    }
+    .demo-card summary {
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+      padding: 12px 16px; cursor: pointer; user-select: none; list-style: none;
+      background: var(--accent-soft); transition: filter 0.15s;
+    }
+    .demo-card summary::-webkit-details-marker { display: none; }
+    .demo-card summary:hover { filter: brightness(0.97); }
+    .demo-badge {
+      display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: 0.04em;
+      padding: 3px 9px; border-radius: 999px; background: var(--accent); color: #ffffff;
+      flex-shrink: 0;
+    }
+    .demo-title { font-weight: 800; font-size: 14.5px; color: var(--text); flex: 1; min-width: 180px; }
+    .demo-cta {
+      font-size: 12px; font-weight: 700; color: var(--accent);
+      padding: 3px 10px; border-radius: 999px; border: 1px solid var(--accent);
+      background: var(--surface); flex-shrink: 0;
+    }
+    .demo-body { padding: 14px 16px 16px; border-top: 1px solid var(--border); background: var(--surface); }
+    .demo-hint {
+      margin: 0 0 12px; font-size: 13px; color: var(--text-muted);
+      background: var(--surface-2); padding: 8px 12px; border-radius: 8px;
+      border-left: 3px solid var(--accent);
+    }
+    .demo-toolbar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px;
+    }
+    .demo-group {
+      display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px;
+      padding: 5px 8px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--border);
+    }
+    .demo-group-label { font-size: 11.5px; font-weight: 700; color: var(--text-muted); margin-right: 2px; }
+    .demo-btn {
+      font-family: inherit; font-size: 12.5px; font-weight: 700;
+      padding: 5px 10px; border-radius: 7px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); cursor: pointer;
+      transition: background 0.12s, border-color 0.12s, color 0.12s;
+    }
+    .demo-btn:hover { border-color: var(--accent); }
+    .demo-btn.is-active { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+    .demo-btn.is-danger { background: #dc2626; color: #ffffff; border-color: #dc2626; }
+    .demo-btn.is-success { background: #15803d; color: #ffffff; border-color: #15803d; }
+    .demo-slider-wrap {
+      display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700;
+      padding: 5px 10px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .demo-slider-wrap input[type="range"] { width: 125px; accent-color: var(--accent); cursor: pointer; }
+    .demo-val {
+      font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 800;
+      color: var(--accent); min-width: 58px; text-align: right;
+    }
+    .demo-bit-row { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+    .demo-bit-btn {
+      width: 38px; height: 40px; border-radius: 8px; border: 1.5px solid var(--border);
+      background: var(--surface); color: var(--text); cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-family: "JetBrains Mono", monospace; font-weight: 800; line-height: 1.1;
+    }
+    .demo-bit-btn small { font-size: 9px; font-weight: 600; opacity: 0.75; }
+    .demo-bit-btn.bit-1 { background: #dbeafe; border-color: #2563eb; color: #1e3a8a; }
+    .demo-bit-btn.bit-0 { background: #fee2e2; border-color: #dc2626; color: #991b1b; }
+    [data-theme="dark"] .demo-bit-btn.bit-1 { background: #1e3a8a; border-color: #60a5fa; color: #dbeafe; }
+    [data-theme="dark"] .demo-bit-btn.bit-0 { background: #7f1d1d; border-color: #f87171; color: #fee2e2; }
+    .demo-canvas-wrap {
+      width: 100%; border-radius: 8px; overflow: hidden;
+      border: 1px solid var(--border); background: var(--surface-2);
+    }
+    .demo-canvas { display: block; width: 100%; }
+    .demo-split {
+      display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; align-items: stretch;
+    }
+    .demo-metrics {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px; margin-top: 10px;
+    }
+    .demo-metric {
+      padding: 8px 11px; border-radius: 8px; background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .demo-metric-label { font-size: 11px; font-weight: 700; color: var(--text-muted); }
+    .demo-metric-val {
+      font-family: "JetBrains Mono", monospace; font-size: 14.5px; font-weight: 800;
+      color: var(--text); margin-top: 2px;
+    }
+    .demo-metric.is-pass { border-color: #16a34a; background: rgba(22,163,74,0.10); }
+    .demo-metric.is-pass .demo-metric-val { color: #15803d; }
+    [data-theme="dark"] .demo-metric.is-pass .demo-metric-val { color: #4ade80; }
+    .demo-metric.is-fail { border-color: #dc2626; background: rgba(220,38,38,0.10); }
+    .demo-metric.is-fail .demo-metric-val { color: #dc2626; }
+    [data-theme="dark"] .demo-metric.is-fail .demo-metric-val { color: #f87171; }
+    .demo-metric.is-warn { border-color: #ea580c; background: rgba(234,88,12,0.10); }
+    .demo-metric.is-warn .demo-metric-val { color: #c2410c; }
+    [data-theme="dark"] .demo-metric.is-warn .demo-metric-val { color: #fb923c; }
+    .demo-note {
+      margin-top: 10px; padding: 9px 12px; border-radius: 8px; font-size: 12.8px; line-height: 1.55;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+    }
+    .demo-note.is-pass { border-left: 4px solid #16a34a; }
+    .demo-note.is-fail { border-left: 4px solid #dc2626; }
+    .demo-note.is-warn { border-left: 4px solid #ea580c; }
+    @media (max-width: 680px) {
+      .demo-split { grid-template-columns: 1fr; }
+      .demo-slider-wrap input[type="range"] { width: 100px; }
+    }
+
     #lightbox {
       display: none; position: fixed; inset: 0; z-index: 2000;
       background: rgba(2, 6, 23, 0.92); padding: 28px;
@@ -484,6 +595,7 @@ s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
 c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
 M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1328em;"><span></span></span></span></span></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.22222em;">V</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.2222em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">o</span><span class="mord mathnormal mtight" style="margin-right:0.03588em;">v</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span> を広げる</strong>：最小ゲート長だとすぐハードスイッチして非線形になるため、あえて <strong>非最小 <code>L</code>（長チャネル化）</strong> にして <span class="math-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mrow><mi>o</mi><mi>v</mi></mrow></msub></mrow><annotation encoding="application/x-tex">V_{ov}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.22222em;">V</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.2222em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">o</span><span class="mord mathnormal mtight" style="margin-right:0.03588em;">v</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span> を広げる。</li><li><strong>ユニット電流源の鏡面レイアウト</strong>：同一サイズの単位セルを <code>1×, 2×, 4×, 8×</code> で鏡面配置し（図 7-4d）、<code>sum_p / sum_n</code> の寄生容量を揃える。</li></ol>
 <figure class="fig-card"><div class="fig-img-wrap" data-zoom-src="images/pub_clk_pll_pi_summary.png"><img src="images/pub_clk_pll_pi_summary.png" alt="Clocking Subsystem Behavioral Summary and Symmetric Layout Concept" loading="lazy"><span class="zoom-hint">クリックで拡大</span></div><figcaption>図 7-4【物理モデル解析＆レイアウト概念図】：(a) 64-Step CML PI 位相遷移（0〜360° 単調）、(b) 象限ごとの INL 波打ち（線形重みの幾何 S 字に加え、エッジが速い Fast コーナーほど第 3 高調波で波打ちが増える）、(c) Ring-VCO 位相雑音の PLL ハイパス整形と Gardner 限界（理論出典：F. M. Gardner, IEEE TCOM, 1980, <a href="https://doi.org/10.1109/TCOM.1980.1094619" target="_blank" rel="noopener noreferrer">DOI: 10.1109/TCOM.1980.1094619</a>）、(d) 寄生容量一致を狙う鏡面対称ユニットセル配置。</figcaption></figure>
+<details class="demo-card" data-demo="pi_mixer"><summary><span class="demo-badge">🧪 動かして体感</span><span class="demo-title">64-Step CML Phase Interpolator 回転＆ゼロ・グリッチ体験</span><span class="demo-cta">開いて触る ▼</span></summary><div class="demo-body"><p class="demo-hint">（　´_ゝ`）「360° 連続回転」か「15→16 象限切替」を押して、休止側だけ裏で切り替わる仕組みと RC 整形の効果を見ろ。</p><div class="demo-mount"></div></div></details>
 <div class="callout callout-tip"><div class="callout-badge">HISTORY / 小話</div><p class="md-p"><strong>📜 歴史小話：Gardner（1980）の安定条件と、Mark Horowitz 研究室の Phase Interpolator（1997）</strong></p>
 <ul class="md-list"><li>PLL 帯域の上限 <span class="math-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mtext>UGF</mtext></msub><mo>≤</mo><msub><mi>f</mi><mtext>ref</mtext></msub><mi mathvariant="normal">/</mi><mn>10</mn></mrow><annotation encoding="application/x-tex">f_{\text{UGF}} \le f_{\text{ref}}/10</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.10764em;">f</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.1076em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">UGF</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.10764em;">f</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.1076em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">ref</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord">/10</span></span></span></span></span> は、<strong>Floyd M. Gardner</strong> が 1980 年の論文（<em>IEEE TCOM</em>）で導いた離散時間安定条件が 45 年以上経った今も使われている。</li><li>デジタル制御の <strong>Phase Interpolator（位相補間器）</strong> は、スタンフォード大学の <strong>Stefanos Sidiropoulos</strong> と <strong>Mark Horowitz</strong> が 1997 年 <em>IEEE JSSC</em> で発表した論文 <strong><em>&quot;A Semidigital Dual Delay-Locked Loop&quot;</strong></em> が原典だ。低ジッタなアナログ粗位相（コア DLL/PLL）と、デジタル重み付けで <span class="math-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>36</mn><msup><mn>0</mn><mo>∘</mo></msup></mrow><annotation encoding="application/x-tex">360^\circ</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6741em;"></span><span class="mord">36</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6741em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">∘</span></span></span></span></span></span></span></span></span></span></span></span> をシームレスに回す周辺 PI の組み合わせが、現在の DDR PHY や SerDes の標準構成になっている。</li></ul></div>
 <h3 class="chapter-h3">7.3 <code>DQS Gate</code> に普通の <code>AND</code> を使ってはいけない理由</h3>
@@ -494,6 +606,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <figure class="fig-card"><div class="fig-img-wrap" data-zoom-src="images/pub_ch7_3_dqs_gate_razavi.png"><img src="images/pub_ch7_3_dqs_gate_razavi.png" alt="Section 7.3: Negative-Level Latch Glitch-Free DQS Gate and Read Preamble Timing" loading="lazy"><span class="zoom-hint">クリックで拡大</span></div><figcaption>図 7-5【7.3 節 回路図＆タイミング図】：負レベル透過ラッチ（<code>dlatch_c</code>）＋ <code>AND2</code> ゲート ＋ <code>90°</code> Read 位相シフタで構成されるグリッチフリー DQS Gate と、<code>1 tCK</code> Read Preamble LOW 中央での無ヒゲ捕捉タイミング。</figcaption></figure>
 <ul class="md-list"><li><strong>① 負レベル透過ラッチ（<code>dlatch_c</code>）</strong>：<code>gate_sync</code> は <strong><code>dqs_raw == 0</code>（LOW）の間だけ</strong> <code>gate_win</code> を取り込み、<code>dqs_raw == 1</code> の間は絶対に変化しない。だから物理的に <code>DQS</code> パルスを途中でチョン切ってヒゲを出せない。</li><li><strong>② DQS Gate Training</strong>：起動時に <strong>MPR</strong>（メモリ本体が未初期化でも固定の <code>0101</code> パターンを返せるトレーニング専用レジスタ）から Read を打ちながら、粗調（<code>0.25 tCK</code>）→ 微調（<code>1/64 tCK</code>）で第 1 立ち上がりエッジを見つけ、そこから <code>-0.50 tCK</code> 戻して <strong>Read Preamble</strong>（Read データ本体が来る直前に DRAM が <code>1 tCK</code> だけ必ず LOW に固定する準備区間）のど真ん中にゲート開放位置を固定する。</li><li><strong>③ <code>90°</code> シフタ＋VT ドリフト追従</strong>：通過したクリーンな 4 発の BL8 <code>DQS</code> パルスを <code>90°</code>（<code>+0.25 tCK</code>）遅らせて StrongARM を叩きつつ、シャドウ早遅モニタで動作中の温度ドリフト（<code>±60 ps</code>）を追いかける（実通信ではこの後ろに非同期 Read Capture FIFO を置いて Core クロックへ乗り換える）。</li></ul>
 <div class="dialogue dialogue-yaruo"><div class="dlg-avatar"><span class="dlg-kaomoji">（　＾ω＾）</span><span class="dlg-name">やる夫</span></div><div class="dlg-bubble">「ほえー、図 7-5 の赤い Hi-Z リンギングが全部消えて、下の <code>dqs_gated</code> に綺麗な 4 パルスだけ残ってるお。仕組みがわかるとスッキリするお。」</div></div>
+<details class="demo-card" data-demo="dqs_gate"><summary><span class="demo-badge">🧪 動かして体感</span><span class="demo-title">DQS Gate「普通の AND」vs「負レベル透過ラッチ」グリッチ事故再現</span><span class="demo-cta">開いて触る ▼</span></summary><div class="demo-body"><p class="demo-hint">（　´_ゝ`）「普通の AND」のままゲート開放タイミングを少しズラしてみろ。たった 1 発のヒゲで下の 8 bit が全滅するぞ。</p><div class="demo-mount"></div></div></details>
 <hr class="section-divider"><nav class="pager" aria-label="章ナビゲーション"><a class="pager-card pager-prev" href="ch06.html"><span class="pager-dir">← 前のページ</span><span class="pager-title">第6章：DDR4 PHY トランジスタ設計（前編：TX / RX）</span></a><a class="pager-card pager-home" href="index.html">📚 表紙・目次</a><a class="pager-card pager-next" href="ch08.html"><span class="pager-dir">次のページ →</span><span class="pager-title">第8章：回路屋のサインオフ流儀とコントローラ協調（DFI 4.0）</span></a></nav>
     </main>
   </div>
@@ -515,6 +628,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
       root.setAttribute('data-theme', next);
       localStorage.setItem('ddr-theme', next);
       themeBtn.textContent = next === 'dark' ? '☀️' : '🌙';
+      window.dispatchEvent(new CustomEvent('ddr-theme-change', { detail: { theme: next } }));
     });
 
     // Mobile TOC toggle
@@ -554,6 +668,6 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
     lb.addEventListener('click', e => { if (e.target.tagName !== 'A') lb.classList.remove('open'); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape') lb.classList.remove('open'); });
   </script>
-
+  <script defer src="demos.js"></script>
 </body>
 </html>

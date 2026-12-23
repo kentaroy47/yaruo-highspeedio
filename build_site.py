@@ -19,6 +19,41 @@ SITE_DIR = os.path.dirname(os.path.abspath(__file__))
 MD_PATH  = os.path.join(SITE_DIR, "ddr_memory_io_textbook.md")
 KATEX_JS = os.environ.get("KATEX_JS", "katex")
 
+DEMO_SPECS = {
+    "refl_odt_eye": {
+        "title": "伝送線路の反射・ODT 整合 ＆ 1 UI アイパターン生成",
+        "hint": "（　´_ゝ`）まずは終端抵抗を「OFF (∞Ω)」から「50 Ω 整合」へ切り替えて、反射波とアイの変化を見比べてみろ。",
+    },
+    "write_leveling": {
+        "title": "Fly-by 配線 ＆ Write Leveling（メタスタビリティと +1 tCK の罠）",
+        "hint": "（　´_ゝ`）DRAM 0 と DRAM 7 を切り替えて「自動スイープ」を回してみろ。最後に「+1 tCK ズラす」も押してみろ。",
+    },
+    "pod12_dbi": {
+        "title": "SSTL-15 vs POD12 ＋ DBI ビット切替・直流電流メータ",
+        "hint": "（　´_ゝ`）「全0 (0x00)」を押して POD12 単体の弱点を見てから、DBI を ON にして電流の激減を確かめろ。",
+    },
+    "tx_rx_eq": {
+        "title": "TX 1-Tap FFE ＋ RX CTLE イコライザ連動シミュレータ",
+        "hint": "（　´_ゝ`）「11101000」で TX FFE と RX CTLE を順に ON にして、潰れた 0 ビットがどう蘇るか見てみろ。",
+    },
+    "strongarm_stepper": {
+        "title": "StrongARM 動的ラッチ 4 段階コマ送り ＆ キックバック体験",
+        "hint": "（　´_ゝ`）「次へ ▶」で 1 段階ずつ進めてみろ。②の赤矢印キックバックと、④の電流ゼロ決着がポイントだ。",
+    },
+    "pi_mixer": {
+        "title": "64-Step CML Phase Interpolator 回転＆ゼロ・グリッチ体験",
+        "hint": "（　´_ゝ`）「360° 連続回転」か「15→16 象限切替」を押して、休止側だけ裏で切り替わる仕組みと RC 整形の効果を見ろ。",
+    },
+    "dqs_gate": {
+        "title": "DQS Gate「普通の AND」vs「負レベル透過ラッチ」グリッチ事故再現",
+        "hint": "（　´_ゝ`）「普通の AND」のままゲート開放タイミングを少しズラしてみろ。たった 1 発のヒゲで下の 8 bit が全滅するぞ。",
+    },
+    "bathtub_dj_rj": {
+        "title": "アイパターン ⇔ バスタブカーブ（DJ vs RJ と 10⁻¹⁶ の罠）",
+        "hint": "（　´_ゝ`）「RJ の罠」ボタンを押してみろ。上の 1,000 ビットアイは開いて見えるのに、下の 10⁻¹⁶ は完全に閉じるぞ。",
+    },
+}
+
 _MATH_QUEUE = []
 
 def queue_math(expr, display_mode=False):
@@ -124,11 +159,36 @@ def parse_markdown(md):
         if s.endswith("|"): s = s[:-1]
         return [c.strip() for c in s.split("|")]
 
+    used_demos = []
+
     while i < n:
         line = lines[i]
         stripped = line.strip()
 
         if not stripped:
+            i += 1
+            continue
+
+        m_demo = re.match(r'^<!--\s*DEMO:([a-z0-9_]+)(?:\s+(open))?\s*-->$', stripped)
+        if m_demo:
+            demo_id = m_demo.group(1)
+            open_attr = " open" if m_demo.group(2) else ""
+            assert demo_id in DEMO_SPECS, f"Unknown demo directive: {demo_id}"
+            spec = DEMO_SPECS[demo_id]
+            used_demos.append(demo_id)
+            out.append(
+                f'<details class="demo-card" data-demo="{demo_id}"{open_attr}>'
+                f'<summary>'
+                f'<span class="demo-badge">🧪 動かして体感</span>'
+                f'<span class="demo-title">{html.escape(spec["title"])}</span>'
+                f'<span class="demo-cta">開いて触る ▼</span>'
+                f'</summary>'
+                f'<div class="demo-body">'
+                f'<p class="demo-hint">{format_inline(spec["hint"])}</p>'
+                f'<div class="demo-mount"></div>'
+                f'</div>'
+                f'</details>'
+            )
             i += 1
             continue
 
@@ -183,7 +243,8 @@ def parse_markdown(md):
                     inner_lines.append(lines[i])
                 i += 1
             i += 1
-            inner_html, _ = parse_markdown("\n".join(inner_lines))
+            inner_html, _, inner_demos = parse_markdown("\n".join(inner_lines))
+            used_demos.extend(inner_demos)
             out.append(f'<details class="drill-details"><summary>{summary_html}</summary><div class="drill-body">{inner_html}</div></details>')
             continue
 
@@ -196,7 +257,8 @@ def parse_markdown(md):
             if q_lines and re.match(r'^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]', q_lines[0]):
                 alert_type = re.match(r'^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]', q_lines[0]).group(1).lower()
                 q_lines = q_lines[1:]
-            inner_html, _ = parse_markdown("\n".join(q_lines))
+            inner_html, _, inner_demos = parse_markdown("\n".join(q_lines))
+            used_demos.extend(inner_demos)
             label_map = {"note": "NOTE", "tip": "HISTORY / 小話", "important": "IMPORTANT", "warning": "WARNING", "caution": "CAUTION"}
             out.append(f'<div class="callout callout-{alert_type}"><div class="callout-badge">{label_map[alert_type]}</div>{inner_html}</div>')
             continue
@@ -285,7 +347,7 @@ def parse_markdown(md):
             role, badge = spk_map[speaker]
             i += 1
             body_lines = []
-            while i < n and lines[i].strip() and not re.match(r'^(#{1,3}\s|```|!\[|\$\$|>|---|\||`.+`\s*(やる夫|やらない夫|長門有希|長門|できる夫|涼宮ハルヒ|ハルヒ)\s*$|[-*]\s|\d+\.\s)', lines[i].strip()):
+            while i < n and lines[i].strip() and not re.match(r'^(#{1,3}\s|```|!\[|\$\$|>|---|\||<!--\s*DEMO:|`.+`\s*(やる夫|やらない夫|長門有希|長門|できる夫|涼宮ハルヒ|ハルヒ)\s*$|[-*]\s|\d+\.\s)', lines[i].strip()):
                 body_lines.append(lines[i].strip())
                 i += 1
             body_html = "<br>".join(format_inline(bl) for bl in body_lines)
@@ -329,12 +391,12 @@ def parse_markdown(md):
             continue
 
         p_lines = []
-        while i < n and lines[i].strip() and not re.match(r'^(#{1,3}\s|```|!\[|\$\$|>|---|\||`.+`\s*(やる夫|やらない夫|長門有希|長門|できる夫|涼宮ハルヒ|ハルヒ)\s*$|[-*]\s|\d+\.\s|<details>)', lines[i].strip()):
+        while i < n and lines[i].strip() and not re.match(r'^(#{1,3}\s|```|!\[|\$\$|>|---|\||<!--\s*DEMO:|`.+`\s*(やる夫|やらない夫|長門有希|長門|できる夫|涼宮ハルヒ|ハルヒ)\s*$|[-*]\s|\d+\.\s|<details>)', lines[i].strip()):
             p_lines.append(lines[i].strip())
             i += 1
         out.append(f'<p class="md-p">{"<br>".join(format_inline(pl) for pl in p_lines)}</p>')
 
-    return "\n".join(out), toc
+    return "\n".join(out), toc, used_demos
 
 def split_into_sections(raw_md):
     """Split markdown into logical sections by top-level H2 headers."""
@@ -699,6 +761,117 @@ SHARED_CSS = """
     .drill-details summary:hover { opacity: 0.9; }
     .drill-body { padding: 12px 18px 14px; background: var(--surface); border-top: 1px solid var(--border); }
 
+    /* Interactive Toggleable Demo Cards */
+    .demo-card {
+      margin: 22px 0; border: 1.5px solid var(--accent); border-radius: 12px;
+      background: var(--surface); overflow: hidden; box-shadow: var(--shadow);
+    }
+    .demo-card summary {
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+      padding: 12px 16px; cursor: pointer; user-select: none; list-style: none;
+      background: var(--accent-soft); transition: filter 0.15s;
+    }
+    .demo-card summary::-webkit-details-marker { display: none; }
+    .demo-card summary:hover { filter: brightness(0.97); }
+    .demo-badge {
+      display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: 0.04em;
+      padding: 3px 9px; border-radius: 999px; background: var(--accent); color: #ffffff;
+      flex-shrink: 0;
+    }
+    .demo-title { font-weight: 800; font-size: 14.5px; color: var(--text); flex: 1; min-width: 180px; }
+    .demo-cta {
+      font-size: 12px; font-weight: 700; color: var(--accent);
+      padding: 3px 10px; border-radius: 999px; border: 1px solid var(--accent);
+      background: var(--surface); flex-shrink: 0;
+    }
+    .demo-body { padding: 14px 16px 16px; border-top: 1px solid var(--border); background: var(--surface); }
+    .demo-hint {
+      margin: 0 0 12px; font-size: 13px; color: var(--text-muted);
+      background: var(--surface-2); padding: 8px 12px; border-radius: 8px;
+      border-left: 3px solid var(--accent);
+    }
+    .demo-toolbar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px;
+    }
+    .demo-group {
+      display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px;
+      padding: 5px 8px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--border);
+    }
+    .demo-group-label { font-size: 11.5px; font-weight: 700; color: var(--text-muted); margin-right: 2px; }
+    .demo-btn {
+      font-family: inherit; font-size: 12.5px; font-weight: 700;
+      padding: 5px 10px; border-radius: 7px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); cursor: pointer;
+      transition: background 0.12s, border-color 0.12s, color 0.12s;
+    }
+    .demo-btn:hover { border-color: var(--accent); }
+    .demo-btn.is-active { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+    .demo-btn.is-danger { background: #dc2626; color: #ffffff; border-color: #dc2626; }
+    .demo-btn.is-success { background: #15803d; color: #ffffff; border-color: #15803d; }
+    .demo-slider-wrap {
+      display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700;
+      padding: 5px 10px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .demo-slider-wrap input[type="range"] { width: 125px; accent-color: var(--accent); cursor: pointer; }
+    .demo-val {
+      font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 800;
+      color: var(--accent); min-width: 58px; text-align: right;
+    }
+    .demo-bit-row { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+    .demo-bit-btn {
+      width: 38px; height: 40px; border-radius: 8px; border: 1.5px solid var(--border);
+      background: var(--surface); color: var(--text); cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-family: "JetBrains Mono", monospace; font-weight: 800; line-height: 1.1;
+    }
+    .demo-bit-btn small { font-size: 9px; font-weight: 600; opacity: 0.75; }
+    .demo-bit-btn.bit-1 { background: #dbeafe; border-color: #2563eb; color: #1e3a8a; }
+    .demo-bit-btn.bit-0 { background: #fee2e2; border-color: #dc2626; color: #991b1b; }
+    [data-theme="dark"] .demo-bit-btn.bit-1 { background: #1e3a8a; border-color: #60a5fa; color: #dbeafe; }
+    [data-theme="dark"] .demo-bit-btn.bit-0 { background: #7f1d1d; border-color: #f87171; color: #fee2e2; }
+    .demo-canvas-wrap {
+      width: 100%; border-radius: 8px; overflow: hidden;
+      border: 1px solid var(--border); background: var(--surface-2);
+    }
+    .demo-canvas { display: block; width: 100%; }
+    .demo-split {
+      display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; align-items: stretch;
+    }
+    .demo-metrics {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px; margin-top: 10px;
+    }
+    .demo-metric {
+      padding: 8px 11px; border-radius: 8px; background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .demo-metric-label { font-size: 11px; font-weight: 700; color: var(--text-muted); }
+    .demo-metric-val {
+      font-family: "JetBrains Mono", monospace; font-size: 14.5px; font-weight: 800;
+      color: var(--text); margin-top: 2px;
+    }
+    .demo-metric.is-pass { border-color: #16a34a; background: rgba(22,163,74,0.10); }
+    .demo-metric.is-pass .demo-metric-val { color: #15803d; }
+    [data-theme="dark"] .demo-metric.is-pass .demo-metric-val { color: #4ade80; }
+    .demo-metric.is-fail { border-color: #dc2626; background: rgba(220,38,38,0.10); }
+    .demo-metric.is-fail .demo-metric-val { color: #dc2626; }
+    [data-theme="dark"] .demo-metric.is-fail .demo-metric-val { color: #f87171; }
+    .demo-metric.is-warn { border-color: #ea580c; background: rgba(234,88,12,0.10); }
+    .demo-metric.is-warn .demo-metric-val { color: #c2410c; }
+    [data-theme="dark"] .demo-metric.is-warn .demo-metric-val { color: #fb923c; }
+    .demo-note {
+      margin-top: 10px; padding: 9px 12px; border-radius: 8px; font-size: 12.8px; line-height: 1.55;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+    }
+    .demo-note.is-pass { border-left: 4px solid #16a34a; }
+    .demo-note.is-fail { border-left: 4px solid #dc2626; }
+    .demo-note.is-warn { border-left: 4px solid #ea580c; }
+    @media (max-width: 680px) {
+      .demo-split { grid-template-columns: 1fr; }
+      .demo-slider-wrap input[type="range"] { width: 100px; }
+    }
+
     #lightbox {
       display: none; position: fixed; inset: 0; z-index: 2000;
       background: rgba(2, 6, 23, 0.92); padding: 28px;
@@ -745,6 +918,7 @@ SHARED_JS = """
       root.setAttribute('data-theme', next);
       localStorage.setItem('ddr-theme', next);
       themeBtn.textContent = next === 'dark' ? '☀️' : '🌙';
+      window.dispatchEvent(new CustomEvent('ddr-theme-change', { detail: { theme: next } }));
     });
 
     // Mobile TOC toggle
@@ -786,13 +960,14 @@ SHARED_JS = """
   </script>
 """
 
-def build_shell(page_title, sidebar_html, main_html, active_file, include_mermaid=False, body_class=""):
+def build_shell(page_title, sidebar_html, main_html, active_file, include_mermaid=False, include_demos=False, body_class=""):
     mermaid_tag = ""
     if include_mermaid:
         mermaid_tag = """  <script type="module">
     import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
     mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'loose' });
   </script>\n"""
+    demos_tag = '  <script defer src="demos.js"></script>\n' if include_demos else ""
 
     all_btn = (
         '<a class="btn hide-sm" href="index.html">📚 章別表示</a>'
@@ -846,8 +1021,7 @@ def build_shell(page_title, sidebar_html, main_html, active_file, include_mermai
     <img id="lightbox-img" src="" alt="">
     <div id="lightbox-cap"></div>
   </div>
-{mermaid_tag}{SHARED_JS}
-</body>
+{mermaid_tag}{SHARED_JS}{demos_tag}</body>
 </html>
 """
 
@@ -927,8 +1101,8 @@ def main():
     pages_raw = {}
 
     # 1. Cover page: index.html
-    pre_html, _ = parse_markdown(preamble_md)
-    road_html, _ = parse_markdown(roadmap_sec[1]) if roadmap_sec else ("", [])
+    pre_html, _, _ = parse_markdown(preamble_md)
+    road_html, _, _ = parse_markdown(roadmap_sec[1]) if roadmap_sec else ("", [], [])
 
     cast_html = """
     <div class="cast-grid">
@@ -989,26 +1163,28 @@ def main():
     # 2. Chapter pages: ch00.html .. ch10.html
     for pos, (cnum, ctitle, sec_md) in enumerate(chapters, 1):
         fname = f"ch{cnum:02d}.html"
-        ch_body, _ = parse_markdown(sec_md)
+        ch_body, _, ch_demos = parse_markdown(sec_md)
         crumb = f'<div class="breadcrumb"><a href="index.html">表紙・目次</a> <span>/</span> <span>第 {cnum} 章</span></div>'
         prev_item = nav_pages[pos - 1]
         next_item = nav_pages[pos + 1]
         pager = build_pager(prev_item, next_item)
         pages_raw[fname] = build_shell(
-            clean_plain(ctitle), make_multipage_sidebar(fname), crumb + ch_body + pager, fname, include_mermaid=False
+            clean_plain(ctitle), make_multipage_sidebar(fname), crumb + ch_body + pager, fname,
+            include_mermaid=False, include_demos=bool(ch_demos)
         )
 
     # 3. Appendix page: appendix.html
     app_md = "\n\n---\n\n".join(sec_md for _, sec_md in appendix_secs)
-    app_body, _ = parse_markdown(app_md)
+    app_body, _, app_demos = parse_markdown(app_md)
     app_crumb = '<div class="breadcrumb"><a href="index.html">表紙・目次</a> <span>/</span> <span>付録（比較表・演習・参考文献）</span></div>'
     app_pager = build_pager(nav_pages[-2], None)
     pages_raw["appendix.html"] = build_shell(
-        "比較表・卒業ドリル・参考文献", make_multipage_sidebar("appendix.html"), app_crumb + app_body + app_pager, "appendix.html", include_mermaid=False
+        "比較表・卒業ドリル・参考文献", make_multipage_sidebar("appendix.html"), app_crumb + app_body + app_pager,
+        "appendix.html", include_mermaid=False, include_demos=bool(app_demos)
     )
 
     # 4. Single-page complete edition: all.html
-    all_body, all_toc = parse_markdown(raw_md)
+    all_body, all_toc, all_demos = parse_markdown(raw_md)
     all_sidebar_parts = [
         '<div class="sidebar-title">All-in-One / 全章目次</div>',
         '<a class="toc-link" href="index.html">📚 章別ページ版へ戻る</a>',
@@ -1017,13 +1193,14 @@ def main():
     for sid, t in all_toc:
         all_sidebar_parts.append(f'<a class="toc-link" href="#{sid}">{html.escape(t)}</a>')
     pages_raw["all.html"] = build_shell(
-        "全章まとめ表示", "\n".join(all_sidebar_parts), all_body, "all.html", include_mermaid=True, body_class="all-page"
+        "全章まとめ表示", "\n".join(all_sidebar_parts), all_body, "all.html",
+        include_mermaid=True, include_demos=bool(all_demos), body_class="all-page"
     )
 
-    # Batch-render EVERY math expression across ALL 13 pages in ONE real KaTeX call!
+    # Batch-render EVERY math expression across ALL 14 pages in ONE real KaTeX call!
     pages_rendered = batch_render_katex(pages_raw)
 
-    # Verify every referenced local image exists
+    # Verify every referenced local image & demo exists
     all_imgs = set()
     for fn, content in pages_rendered.items():
         for im in re.findall(r'(?:src|href)="(images/[^"]+)"', content):
@@ -1034,7 +1211,14 @@ def main():
         full = os.path.join(SITE_DIR, im)
         assert os.path.exists(full), f"Missing image: {full}"
 
-    print(f"Built {len(pages_rendered)} HTML pages, verified {len(all_imgs)} images & {len(_MATH_QUEUE)} SSR KaTeX expressions (0 errors)!")
+    if all_demos:
+        demos_js_path = os.path.join(SITE_DIR, "demos.js")
+        assert os.path.exists(demos_js_path), f"Missing demos.js: {demos_js_path}"
+        demos_src = open(demos_js_path, encoding="utf-8").read()
+        for did in sorted(set(all_demos)):
+            assert f'"{did}"' in demos_src or f"'{did}'" in demos_src, f"Demo '{did}' not registered in demos.js!"
+
+    print(f"Built {len(pages_rendered)} HTML pages, verified {len(all_imgs)} images, {len(set(all_demos))} interactive demos & {len(_MATH_QUEUE)} SSR KaTeX expressions (0 errors)!")
     for fn in sorted(pages_rendered):
         print(f"  - {fn:15s}: {len(pages_rendered[fn])//1024:3d} KB")
 
