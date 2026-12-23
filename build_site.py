@@ -77,6 +77,7 @@ def format_inline(text):
         tokens.append(s)
         return f"\x00TOK{idx}\x00"
 
+    text = re.sub(r'``\s*(.+?)\s*``', lambda m: stash(f"<code>{html.escape(m.group(1))}</code>"), text)
     text = re.sub(r'`([^`\n]+)`', lambda m: stash(f"<code>{html.escape(m.group(1))}</code>"), text)
     text = re.sub(r'(?<!\\)(?<!\$)\$(?!\$)([^$\n]+?)(?<!\\)\$(?!\$)',
                   lambda m: stash(queue_math(m.group(1), display_mode=False)), text)
@@ -646,7 +647,7 @@ SHARED_CSS = """
     }
     .diagram-pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
     .mermaid-card {
-      background: var(--surface-2); border: 1px solid var(--border);
+      background: #ffffff; border: 1px solid var(--border);
       border-radius: 12px; padding: 18px; margin: 20px 0; overflow-x: auto; text-align: center;
     }
 
@@ -688,14 +689,15 @@ SHARED_CSS = """
     tr:last-child td { border-bottom: none; }
 
     .drill-details {
-      margin: 18px 0; border: 1px solid var(--border); border-radius: 12px;
+      margin: 8px 0 22px; border: 1px solid var(--border); border-radius: 10px;
       background: var(--surface-2); overflow: hidden;
     }
     .drill-details summary {
-      padding: 14px 18px; cursor: pointer; font-weight: 700;
+      padding: 10px 16px; cursor: pointer; font-weight: 700; font-size: 13.5px;
       background: var(--accent-soft); color: var(--accent); user-select: none;
     }
-    .drill-body { padding: 14px 20px 18px; background: var(--surface); }
+    .drill-details summary:hover { opacity: 0.9; }
+    .drill-body { padding: 12px 18px 14px; background: var(--surface); border-top: 1px solid var(--border); }
 
     #lightbox {
       display: none; position: fixed; inset: 0; z-index: 2000;
@@ -889,12 +891,13 @@ def main():
             toc_sec = (title, sec_md)
         elif title.startswith("全体ロードマップ"):
             roadmap_sec = (title, sec_md)
-        elif re.match(r'^第\d+章', title):
-            chapters.append((title, sec_md))
+        elif re.match(r'^第(\d+)章', title):
+            cnum = int(re.match(r'^第(\d+)章', title).group(1))
+            chapters.append((cnum, title, sec_md))
         else:
             appendix_secs.append((title, sec_md))
 
-    assert len(chapters) == 10, f"Expected 10 chapters, got {len(chapters)}"
+    assert len(chapters) >= 10, f"Expected >=10 chapters, got {len(chapters)}"
 
     # Extract concise summary line for each chapter from the TOC list in toc_sec
     chap_summaries = {}
@@ -907,10 +910,10 @@ def main():
     # Build canonical page list for sidebar & pager
     # (filename, short_label, full_title)
     nav_pages = [("index.html", "🏠 表紙・全体ロードマップ", "表紙・全体ロードマップ")]
-    for idx, (ctitle, _) in enumerate(chapters, 1):
-        fname = f"ch{idx:02d}.html"
+    for cnum, ctitle, _ in chapters:
+        fname = f"ch{cnum:02d}.html"
         nav_pages.append((fname, clean_plain(ctitle), clean_plain(ctitle)))
-    nav_pages.append(("appendix.html", "📊 比較表・卒業ドリル・参考文献", "全世代比較表・卒業ドリル・参考文献"))
+    nav_pages.append(("appendix.html", "📊 比較表・卒業ドリル(20問)・参考文献", "全世代比較表・卒業ドリル(20問)・参考文献"))
 
     def make_multipage_sidebar(active_file):
         parts = ['<div class="sidebar-title">Chapters / 章別目次</div>']
@@ -951,19 +954,21 @@ def main():
       </div>
     </div>
     <div class="hero-actions">
-      <a class="btn btn-primary" href="ch01.html">🚀 第 1 章から読み始める →</a>
-      <a class="btn" href="appendix.html">📊 全世代比較表 ＆ 卒業ドリル</a>
+      <a class="btn btn-primary" href="ch00.html">🚀 第 0 章（5 分基礎）から始める →</a>
+      <a class="btn" href="ch01.html">⚡ 第 1 章（伝送線路）へ進む</a>
+      <a class="btn" href="appendix.html">📊 全世代比較表 ＆ 卒業ドリル（20問）</a>
       <a class="btn" href="all.html">📄 全章 1 ページで開く（Ctrl+F 検索）</a>
     </div>
     """
 
-    cards = ['<h2 class="chapter-h2">各章メニュー（全 10 章 ＋ 付録）</h2><div class="chap-grid">']
-    for idx, (ctitle, _) in enumerate(chapters, 1):
-        fname = f"ch{idx:02d}.html"
-        sub = format_inline(chap_summaries.get(idx, ""))
+    cards = ['<h2 class="chapter-h2">各章メニュー（第 0 章〜第 10 章 ＋ 付録）</h2><div class="chap-grid">']
+    for cnum, ctitle, _ in chapters:
+        fname = f"ch{cnum:02d}.html"
+        sub = format_inline(chap_summaries.get(cnum, ""))
+        num_lbl = "Chapter 00 · 初心者向け 5分基礎" if cnum == 0 else f"Chapter {cnum:02d}"
         cards.append(
             f'<a class="chap-card" href="{fname}">'
-            f'<div class="chap-num">Chapter {idx:02d}</div>'
+            f'<div class="chap-num">{num_lbl}</div>'
             f'<div class="chap-name">{format_inline(ctitle)}</div>'
             f'<div class="chap-sub">{sub}</div>'
             f'</a>'
@@ -971,8 +976,8 @@ def main():
     cards.append(
         '<a class="chap-card" href="appendix.html">'
         '<div class="chap-num">Appendix</div>'
-        '<div class="chap-name">全世代比較表・卒業実戦ドリル（全10問）・参考文献</div>'
-        '<div class="chap-sub">DDR1〜HBM4 パラメータ一覧、折りたたみ解答付き実戦演習、JEDEC / IEEE 一次論文リスト</div>'
+        '<div class="chap-name">全世代比較表・卒業実戦ドリル（全20問）・参考文献</div>'
+        '<div class="chap-sub">DDR1〜HBM4 パラメータ一覧、1 問ずつ解答開閉できる実戦演習 20 問、JEDEC / IEEE 一次論文リスト</div>'
         '</a></div>'
     )
 
@@ -981,13 +986,13 @@ def main():
         "表紙・目次", make_multipage_sidebar("index.html"), index_main, "index.html", include_mermaid=True
     )
 
-    # 2. Chapter pages: ch01.html .. ch10.html
-    for idx, (ctitle, sec_md) in enumerate(chapters, 1):
-        fname = f"ch{idx:02d}.html"
+    # 2. Chapter pages: ch00.html .. ch10.html
+    for pos, (cnum, ctitle, sec_md) in enumerate(chapters, 1):
+        fname = f"ch{cnum:02d}.html"
         ch_body, _ = parse_markdown(sec_md)
-        crumb = f'<div class="breadcrumb"><a href="index.html">表紙・目次</a> <span>/</span> <span>第 {idx} 章</span></div>'
-        prev_item = nav_pages[idx - 1]  # index.html for ch01, ch(k-1) for ch(k)
-        next_item = nav_pages[idx + 1]  # ch(k+1) or appendix.html
+        crumb = f'<div class="breadcrumb"><a href="index.html">表紙・目次</a> <span>/</span> <span>第 {cnum} 章</span></div>'
+        prev_item = nav_pages[pos - 1]
+        next_item = nav_pages[pos + 1]
         pager = build_pager(prev_item, next_item)
         pages_raw[fname] = build_shell(
             clean_plain(ctitle), make_multipage_sidebar(fname), crumb + ch_body + pager, fname, include_mermaid=False
