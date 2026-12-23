@@ -169,10 +169,12 @@ def parse_markdown(md):
             i += 1
             continue
 
-        m_demo = re.match(r'^<!--\s*DEMO:([a-z0-9_]+)(?:\s+(open))?\s*-->$', stripped)
+        m_demo = re.match(r'^<!--\s*DEMO:([a-z0-9_]+)(?:\s+(open|closed))?\s*-->$', stripped)
         if m_demo:
             demo_id = m_demo.group(1)
-            open_attr = " open" if m_demo.group(2) else ""
+            is_open = (m_demo.group(2) != "closed")
+            open_attr = " open" if is_open else ""
+            cta_text = "閉じる ▲" if is_open else "開いて触る ▼"
             assert demo_id in DEMO_SPECS, f"Unknown demo directive: {demo_id}"
             spec = DEMO_SPECS[demo_id]
             used_demos.append(demo_id)
@@ -181,7 +183,7 @@ def parse_markdown(md):
                 f'<summary>'
                 f'<span class="demo-badge">🧪 動かして体感</span>'
                 f'<span class="demo-title">{html.escape(spec["title"])}</span>'
-                f'<span class="demo-cta">開いて触る ▼</span>'
+                f'<span class="demo-cta">{cta_text}</span>'
                 f'</summary>'
                 f'<div class="demo-body">'
                 f'<p class="demo-hint">{format_inline(spec["hint"])}</p>'
