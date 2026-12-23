@@ -90,6 +90,10 @@ $$L_{\text{1bit}} = 15\,\text{cm/ns} \times 0.3125\,\text{ns} \approx \mathbf{4.
 ![Bridged T-Coil and Glitch-Free DQS Gate Schematics](images/fig_dqs_gate_and_tcoil_schematics.png)
 *図 1-3【回路図】：(a) 第1章：パッド容量 $C_{\text{ESD}}$ を定抵抗で打ち消し帯域を `2.72–2.83×` に伸ばす Bridged T-Coil（出典：S. Galal & B. Razavi, IEEE JSSC, 2004）、(b) 第7章で詳説する負エッジラッチ・グリッチフリー DQS Gate と Read Preamble 捕捉タイミング図。*
 
+> [!TIP]
+> **📜 歴史小話：1930年代のオシロスコープから CMOS パッドへ ── Galal & Razavi（2003–2004）**
+> Bridged T-Coil の原点は、1930〜50年代に Tektronix の真空管オシロスコープで広帯域増幅を行うために使われた古典的な受動回路網だ。半世紀以上を経て、UCLA の **Sherif Galal** と **Behzad Razavi** が「先端 CMOS の巨大な ESD 保護ダイオード容量を定抵抗で丸ごと消す」用途に復活させ（*IEEE JSSC*, 2003–2004）、今日の 10〜100 Gbps 級メモリ・SerDes パッドの必須技術となった。
+
 `（　＾ω＾）` やる夫
 「うおおお！！ 図 1-2 の『FC-BGA が 5.5 GHz で、Wirebond が 3.6 GHz で落ちる』のも、`FEXT` が表層マイクロストリップだから悪化するのも、全部式とグラフが 1 ミリも違わず一致してる！！ 気持ちよすぎるお！！」
 
@@ -125,6 +129,10 @@ $$L_{\text{1bit}} = 15\,\text{cm/ns} \times 0.3125\,\text{ns} \approx \mathbf{4.
    - 読出し前に `BL` と相補リファレンス **`BL#`** の両方を $V_{\text{ARY}}/2$ にプリチャージしておく。`WL` を開くと、小さな $C_{\text{cell}}$（`10–20 fF`）の電荷が約 10 倍大きいビット線容量 $C_{\text{BL}}$ に薄まり、チャージシェアリング電圧はわずか $\Delta V_{\text{BL}} = \frac{C_{\text{cell}}}{C_{\text{cell}}+C_{\text{BL}}}\frac{V_{\text{ARY}}}{2} \approx \mathbf{\pm 45\text{--}55\,\text{mV}}$ しかない！
    - この瞬間にセル内の電荷は混ざって壊れる（**破壊読出し**）。すぐ下の交差結合差動センスアンプが `BL` と `BL#` の `±50 mV` 差を `0 V / V_ARY` へフル振幅増幅し、**開いたままのセルへ自動で書き戻す（Restore）**！ だから行アクセス（`tRCD / tRP`）に `13〜15 ns` もかかり、**DDR1 から DDR5 まで DRAM コア内部は 200〜400 MHz のまま** なのだ！
 
+> [!TIP]
+> **📜 歴史小話：1T1C の父 Robert Dennard（1966）と、ピン数を半分にした Robert Proebsting（1973）**
+> トランジスタ微細化の「デナード則」で知られる IBM の **Robert H. Dennard** が 1966 年に「1 トランジスタ＋1 キャパシタ」の DRAM セルを発明（1968 年特許）するまで、メモリは 3T セルや巨大な磁気コアが主流だった。さらに 1973 年、Mostek 社の回路設計者 **Robert Proebsting** が **MK4096（4 Kbit DRAM）** でアドレスを行（`RAS`）と列（`CAS`）に時分割する**アドレス多重化**を発明し、22 ピン必要だったチップを格安の **16 ピン DIP** に押し込むことに成功──半世紀以上経った DDR5 でも行・列アクセス（`tRCD / tRP`）が生き続ける原点はこの 2 人の発明だ。
+
 `（　＾ω＾）` やる夫
 「すげえええ！！ じゃあ遅いコア（200 MHz）なのに、どうやって外部ピンを DDR1 で 400 MT/s、DDR4 で 3200 MT/s まで伸ばしたんだお？」
 
@@ -137,6 +145,11 @@ $$L_{\text{1bit}} = 15\,\text{cm/ns} \times 0.3125\,\text{ns} \approx \mathbf{4.
    - **Read 時（DRAM → CPU）**：何十億個も安く作る DRAM に高精度 90° シフタを載せたくないので、**DRAM は `DQ` と `DQS` を同時発射（Edge-Aligned）** し、受け取る **PHY 側が内部で `DQS` を 90° 遅らせて** ド真ん中を叩く！
 3. **`SSTL-2`（2.5 V）出力段の「直列ポリ抵抗による線形化」（図 2-1b 左側）**：
    - MOSFET 単体で `34 Ω` を作ると、出力パッド電圧 $V_{\text{pad}}$ が動いた瞬間に MOSFET が線形領域⇔飽和領域を跨いで $R_{on}$ が `±40%` 暴れて反射地獄になる。そこで **出力抵抗の約 60%（`~20 Ω`）を超線形な直列ポリ抵抗に持たせ、MOSFET の非線形性を押し潰す**（ついでに ESD 電流も制限できる！）。
+
+> [!TIP]
+> **📜 歴史小話：Mark Horowitz と Rambus の衝撃（1990）── 何がそんなに凄かったのか？**
+> 1990 年、スタンフォード大学教授の **Mark Horowitz** は大学を休職し、**Mike Farmwald** とともに **Rambus Inc.** を創業した。当時「バス幅を広げて 33〜66 MHz で流す」のが常識だったメモリ業界に対し、2 人は **① 基板を伝送線路として終端する、② 振幅を `~0.8 V` へ極小化する（RSL：Rambus Signaling Level）、③ クロック両エッジ（DDR）で一気に `500〜800 MT/s` へ跳ぶ、④ チップ内 DLL/PLL でスキューを揃える、⑤ コマンドをパケット化する** という 10 年先を行く発想で **RDRAM**（NINTENDO 64、PS2、初期 Pentium 4 採用）を生み出した。
+> 結果として 2000 年代の PC 市場ではオープン規格かつ低コストな **JEDEC DDR** が勝利し、両者の間では半導体史に残る大規模な特許訴訟合戦にも発展した。だが技術史を振り返ると、**Horowitz らが RDRAM と後継 XDR（PS3 採用：差動 DRSL＋1 周期 8 ビット転送 ODR＋FlexPhase）で突きつけた物理設計思想そのものが、そのまま DDR1〜DDR5・GDDR の標準教科書となった**のである。
 
 ---
 
@@ -217,6 +230,10 @@ $$L_{\text{1bit}} = 15\,\text{cm/ns} \times 0.3125\,\text{ns} \approx \mathbf{4.
 
 `（　＾ω＾）` やる夫
 「うおおお！！ 図 4-1(a) の赤点線が `C_pad = 20 pF` でガクッと落ちて、ミラー補償＋零点打消し抵抗でピタッと `70°` 以上に持ち上がってる！！ (c) の 2 分探索 SAR と (d) の Write Leveling も、回路屋が何を自動で追い込んでるか完全に見えたお！！」
+
+> [!TIP]
+> **📜 歴史小話：基板の等長配線から「チップ内位相補正」へ ── Rambus XDR の FlexPhase**
+> 「基板上の配線長ズレを 1 ミリ単位の蛇行配線で揃えるのではなく、**チップ内のデジタル位相調整回路でピンごとに電子的に吸収する**」という発想をいち早く商用メモリへ持ち込んだのが、Rambus が PlayStation 3 向け **XDR DRAM** で実装した **FlexPhase** 技術だ。この「物理スキューをトレーニング＋位相補間器で潰す」文化が、DDR3 の Write Leveling、さらに DDR4/DDR5 の Per-Bit Deskew へと受け継がれている。
 
 ---
 
@@ -313,6 +330,11 @@ $$H(s) = \underbrace{\frac{g_m R_L}{1 + g_m R_{\text{deg}}/2}}_{A_{\text{DC}}} \
 もし CTLE の負荷抵抗を `1.2V VDDQ` に繋ぐと大振幅は出るが、動作中に片側の出力が `0.95 V` を超えた瞬間、次段の **`0.8V` 薄酸化膜 StrongARM のゲート酸化膜が破壊（TDDB 信頼性違反）** するリスクがある！
 だからプロの回路屋は **入力ペアだけ厚膜（高耐圧）NMOS にして `1.2V` パッドを受けつつ、負荷抵抗 $R_L$ は物理的に `0.8V` コア電源に繋いで `Vmax ≤ VDD` を 100% 構造保証** するんだ！ ただし入力が `1.2V` のときソース電位が `~0.6V` まで上がるため、$R_L$ を大きくしすぎるとドレインが沈んで線形領域に潰れてしまう──そこで $R_L$ を適切に抑えて飽和領域と十分な差動アイ（`~400+ mV`）を両立させるのが腕の見せ所だぞ！」
 
+> [!TIP]
+> **📜 歴史小話：TX FFE を切り拓いた Dally & Poulton（1996）と、東芝生まれの「StrongARM ラッチ」（1993→1996→2015）**
+> - **送信側 FFE（プリエンファシス）**：銅配線の高周波減衰を送信側の FIR フィルタで打ち消す手法は、**William J. Dally**（元スタンフォード大学教授・現 NVIDIA Chief Scientist）と **John W. Poulton** が 1996–1997 年に 4 Gbps CMOS リンクで実証した論文が金字塔となっている。
+> - **StrongARM ラッチの意外なルーツ**：現代のあらゆる高速受信機・ADC で使われる StrongARM ラッチの原回路は、実は **日本の東芝（小林利昭氏ら / T. Kobayashi et al., *IEEE JSSC*, 1993）** が省電力センスアンプとして発表した回路だ！ その後、米 DEC 社の低消費電力 CPU **「StrongARM-110」**（**J. Montanaro et al., *IEEE JSSC*, 1996**）がチップ全体でこのラッチを大々的に採用したことで「StrongARM ラッチ」の愛称が定着し、2015 年に **Behzad Razavi** の名解説記事で永遠の定番回路となった。
+
 ---
 
 ## 第7章：DDR4 PHY トランジスタ設計（後編：CLK / DQS）
@@ -339,6 +361,11 @@ $$H(s) = \underbrace{\frac{g_m R_L}{1 + g_m R_{\text{deg}}/2}}_{A_{\text{DC}}} \
 
 ![Clocking Subsystem Behavioral Summary and Symmetric Layout Concept](images/pub_clk_pll_pi_summary.png)
 *図 7-1【物理モデル解析＆レイアウト概念図】：(a) 64-Step CML PI 位相遷移（0〜360° 完全単調）、(b) 象限ごとの INL 波打ち（エッジが速い Fast コーナーほど第 3 高調波で波打ちが増大！）、(c) Ring-VCO 位相雑音の PLL ハイパス整形と Gardner 限界（理論出典：F. M. Gardner, IEEE TCOM, 1980, [DOI: 10.1109/TCOM.1980.1094619](https://doi.org/10.1109/TCOM.1980.1094619)）、(d) 寄生容量完全一致を狙う鏡面対称ユニットセル配置の概念図。*
+
+> [!TIP]
+> **📜 歴史小話：Gardner（1980）の金言と、Mark Horowitz 研究室が生んだ Phase Interpolator（1997）**
+> - PLL 帯域の上限 $f_{\text{UGF}} \le f_{\text{ref}}/10$ は、**Floyd M. Gardner** が 1980 年の単著論文（*IEEE TCOM*）で導いた離散時間安定条件がいまも 45 年以上現役だ。
+> - そして本章の主役である **デジタル制御 Phase Interpolator（位相補間器）** は、スタンフォード大学の **Stefanos Sidiropoulos** と **Mark Horowitz** が 1997 年 *IEEE JSSC* で発表した名論文 ***"A Semidigital Dual Delay-Locked Loop"*** がまさに原典である。アナログの低ジッタな粗位相（コア DLL）と、デジタル重み付けで継ぎ目なく $360^\circ$ を無限回転させる周辺 Phase Interpolator を組み合わせたこの構造が、いま世界中の DDR PHY と SerDes の心臓部で動いている！
 
 ### 7.3 恐怖の「グリッチフリー `DQS Gate`」と Read Preamble（`tRPRE`）捕捉！
 
@@ -384,6 +411,14 @@ $$H(s) = \underbrace{\frac{g_m R_L}{1 + g_m R_{\text{deg}}/2}}_{A_{\text{DC}}} \
 `（　＾ω＾）` やる夫
 「うおおお！！ 1 京ビット（$10^{16}$ ビット）全部 SPICE で回すと何百年もかかるから、数千 UI の過渡雑音シムから **Dual-Dirac の** $Q \approx 8.22$ で $10^{-16}$ のバスタブ底を外挿するんだおね！！ そして図 8-1(b) の赤壁（Power-Cut Cell）のリアルさよ……現場の知恵の塊だお！！」
 
+> [!TIP]
+> **📜 業界小話：過去〜現在のメモリ通信 PHY は誰がリードしているのか？**
+> - **1990〜2000年代（概念を創った時代）**：**Rambus** と **Stanford 勢（Mark Horowitz / William Dally 研究室）** が伝送線路・DLL/PI・TX FFE・DFE・PAM4 の基礎を切り拓き、**Intel・IBM・東芝・Samsung** が実シリコンへ落とし込んだ。
+> - **現在（2024–2026：3 層でリードする時代）**：
+>   1. **外販ハード PHY IP の 2 大巨頭**：**Synopsys** と **Cadence** が DDR5 / LPDDR5X / GDDR7 / HBM4 の先端ノード PHY IP 市場を牽引（特に **Cadence は 2023 年に Rambus の SerDes・メモリ PHY IP 事業を買収**して体制を一気に強化）。
+>   2. **Rambus の現在地**：アナログ PHY IP 売却後は、データセンター向け **DDR5 サーバ DIMM チップセット（RCD / MRCD / MDB / PMIC）** と **HBM4/HBM4E デジタルコントローラ IP** のトッププレイヤーとして存在感を発揮している。
+>   3. **自社内製（In-House）＆ DRAM 側**：超巨大プレイヤー（**NVIDIA**［Dally/Poulton の系譜を継ぐ GDDR7・HBM・NVLink PHY］、**AMD、Apple、Intel、Qualcomm、Broadcom**）は最先端 PHY を自社設計しつつ、DRAM ダイ側の I/O・4-tap DFE・HBM4 ロジックベースダイは **SK hynix・Samsung・Micron** の 3 強が先頭を走っている。
+
 ---
 
 ## 第9章：DDR5 `DFE` と LPDDR5 / 5X `LVSTL + WCK` の回路屋視点
@@ -421,6 +456,10 @@ $$H(s) = \underbrace{\frac{g_m R_L}{1 + g_m R_{\text{deg}}/2}}_{A_{\text{DC}}} \
 
 `（　＾ω＾）` やる夫
 「うおおお！！ 図 9-1 の閉じた赤い毛糸玉が緑のキレイなアイに開くのも衝撃だし、LPDDR5 の GND 終端時の実動作点が `V_OH ≈ 0.25 V` だから `V_GS = 0.80 V` も余裕があるって話、マジで回路屋じゃないと出てこない解説だお！！」
+
+> [!TIP]
+> **📜 歴史小話：1991 年の理論から 6400 MT/s DRAM へ ── 投機的（Loop-Unrolled）DFE の系譜**
+> 「帰還ループが 1 UI に間に合わないなら、直前ビットが 0 の場合と 1 の場合を両方同時に判定し、あとから高速 MUX で選べばいい」という**投機的（Speculative / Loop-Unrolled）DFE** の発想は、**Sanjay Kasturia & Jack H. Winters**（1991 年 *IEEE JSAC*）が理論化した。その後 **Mark Horowitz・Vladimir Stojanović** らスタンフォード大学グループや Rambus・Intel・IBM 勢が数 Gbps〜数十 Gbps CMOS リンクへ実用化し、ついに DDR5 世代で一般 PC 向け DRAM の全 DQ ピンに標準搭載されるに至った。
 
 ---
 
@@ -463,6 +502,11 @@ $$H(s) = \underbrace{\frac{g_m R_L}{1 + g_m R_{\text{deg}}/2}}_{A_{\text{DC}}} \
 
 `（　＾ω＾）` やる夫
 「うわああああ……！！ HBM4 が『ただの理想導線』じゃなく **『微細配線の高抵抗 $R_{\text{wire}}$ が LC 反射を自然ダンプする代わりに、分布 RC なまりとクロストークを 2048 本同時制御する世界』** だったとは……全 10 章通して 1 ミリも誤魔化しがない本物の回路屋チュートリアルだったお！！ もう完璧に頭の中で回路と波形が繋がったお！！」
+
+> [!TIP]
+> **📜 歴史小話：Stanford 発の多値変調（1998–2000）と、AMD × SK hynix が賭けた HBM（2008–2015）**
+> - **PAM4 → PAM3 への道**：高速 CMOS チップ間通信での **PAM4** は、**Ramin Farjad-Rad・Chih-Kong Ken Yang・Mark Horowitz・Thomas H. Lee**（スタンフォード大学, 1998–2000）らが四半世紀以上前に先鞭をつけた。その後 2020 年に Micron と NVIDIA が **GDDR6X** で GPU メモリ初の PAM4 商用化に踏み切り、さらに 2024 年の **GDDR7（JESD239）** で帯域とアイ高さ・面積の黄金比 **PAM3** へと昇華した。
+> - **HBM の逆転劇**：2008 年頃、**AMD の Joe Macri・Bryan Black** らは「基板上の高速化だけでは GPU のメモリ電力が限界を迎える。**細く速くではなく、太く遅く（Go Wide and Slow）** 積むしかない」と考え、3D-TSV 技術を持つ **SK hynix** と共同で **1024-bit 2.5D 積層メモリ（HBM）** を開発。2013 年に JEDEC **JESD235** として標準化、2015 年の Radeon R9 Fury X で世界初投入した。当初は GPU 省電力化のための大胆な賭けだったが、10 年後に大規模 AI 計算の心臓部へと化けたのである！
 
 ---
 
@@ -514,13 +558,19 @@ $$H(s) = \underbrace{\frac{g_m R_L}{1 + g_m R_{\text{deg}}/2}}_{A_{\text{DC}}} \
 ## 参考文献・引用一覧（References & Image Sources）
 
 1. **JEDEC 標準規格**:
-   - DDR4 SDRAM: **JESD79-4** / DDR5 SDRAM: **JESD79-5** / LPDDR4X: **JESD209-4B** / LPDDR5 & 5X: **JESD209-5** / GDDR7 SGRAM: **JESD239** / HBM4 DRAM: **JESD270-4** ([JEDEC Official Standards](https://www.jedec.org/)).
-2. **基礎アナログ・高速 I/O 論文（回路屋必読）**:
+   - DDR4 SDRAM: **JESD79-4** / DDR5 SDRAM: **JESD79-5** / LPDDR4X: **JESD209-4B** / LPDDR5 & 5X: **JESD209-5** / GDDR7 SGRAM: **JESD239** / HBM1: **JESD235** (2013) / HBM4 DRAM: **JESD270-4** ([JEDEC Official Standards](https://www.jedec.org/)).
+2. **基礎アナログ・高速 I/O 論文＆歴史的原典（回路屋必読）**:
+   - R. H. Dennard, *"Field-Effect Transistor Memory"*, **US Patent 3,387,286** (filed 1967, issued June 1968; invented 1966 at IBM) / R. Proebsting, Mostek **MK4096** (1973, multiplexed `RAS/CAS` 16-pin DRAM).
+   - F. M. Gardner, *"Charge-Pump Phase-Lock Loops"*, **IEEE Transactions on Communications**, Vol. COM-28, No. 11, pp. 1849–1858, Nov. 1980, [DOI: 10.1109/TCOM.1980.1094619](https://doi.org/10.1109/TCOM.1980.1094619).
+   - S. Kasturia & J. H. Winters, *"Techniques for High-Speed Implementation of Nonlinear Cancellation"*, **IEEE JSAC**, Vol. 9, No. 5, pp. 711–717, June 1991（投機的・Loop-Unrolled DFE の原典）.
+   - T. Kobayashi et al. (Toshiba), *"A Current-Controlled Latch Sense Amplifier and a Static Power-Saving Input Buffer for Low-Power Architecture"*, **IEEE JSSC**, Vol. 28, No. 4, pp. 523–527, Apr. 1993 / J. Montanaro et al. (DEC), *"A 160-MHz, 32-b, 0.5-W CMOS RISC Microprocessor"*, **IEEE JSSC**, Nov. 1996（StrongARM ラッチの原点と定着）.
+   - W. J. Dally & J. W. Poulton, *"Transmitter Equalization for 4-Gbps Signaling"*, **IEEE Micro**, Vol. 17, No. 1, pp. 48–56, Jan.–Feb. 1997（送信側 FFE / プリエンファシスの金字塔）.
+   - S. Sidiropoulos & M. A. Horowitz (Stanford), *"A Semidigital Dual Delay-Locked Loop"*, **IEEE JSSC**, Vol. 32, No. 11, pp. 1683–1692, Nov. 1997（現代 CMOS Phase Interpolator の原典）.
+   - R. Farjad-Rad, C.-K. K. Yang, M. A. Horowitz & T. H. Lee (Stanford), *"A 0.3-µm CMOS 8-Gb/s 4-PAM Serial Link Transceiver"*, **IEEE JSSC**, Vol. 35, No. 5, pp. 757–764, May 2000.
    - S. Galal & B. Razavi, *"Broadband ESD Protection Circuits in CMOS Technology"*, **IEEE Journal of Solid-State Circuits (JSSC)**, Vol. 38, No. 12, pp. 2334–2340, Dec. 2003 / *"10-Gb/s Limiting Amplifier and Laser/Modulator Driver in 0.18-µm CMOS Technology"*, **IEEE JSSC**, 2003–2004（T-Coil 定抵抗 ESD 帯域拡張 `2.72–2.83×`）.
    - B. Razavi, *"The StrongARM Latch [A Circuit for All Seasons]"*, **IEEE Solid-State Circuits Magazine**, Vol. 7, No. 2, pp. 12–17, Spring 2015, [DOI: 10.1109/MSSC.2015.2418155](https://doi.org/10.1109/MSSC.2015.2418155).
    - B. Razavi, *"The Decision-Feedback Equalizer [A Circuit for All Seasons]"*, **IEEE Solid-State Circuits Magazine**, Vol. 9, No. 4, pp. 13–18, 132, Fall 2017, [DOI: 10.1109/MSSC.2017.2745939](https://doi.org/10.1109/MSSC.2017.2745939).
    - B. Razavi, *"The Design of an Equalizer — Part One & Part Two [The Analog Mind]"*, **IEEE Solid-State Circuits Magazine**, Vol. 13, No. 4 (2021) / Vol. 14, No. 1 (2022), [DOI: 10.1109/MSSC.2021.3111426](https://doi.org/10.1109/MSSC.2021.3111426) / [DOI: 10.1109/MSSC.2021.3129188](https://doi.org/10.1109/MSSC.2021.3129188).
-   - F. M. Gardner, *"Charge-Pump Phase-Lock Loops"*, **IEEE Transactions on Communications**, Vol. COM-28, No. 11, pp. 1849–1858, Nov. 1980, [DOI: 10.1109/TCOM.1980.1094619](https://doi.org/10.1109/TCOM.1980.1094619).
 3. **メモリベンダー・計測・IP 技術資料**:
    - Micron Technology, **TN-40-40**: *DDR4 Point-to-Point Design Guide* ＆ Micron 40 Gbps GDDR7 PAM3 Lab Demonstration.
    - Keysight Technologies, **D9050DDRC / D9350DDRC** *DDR5 Compliance Test Application Methods of Implementation (MOI)*.

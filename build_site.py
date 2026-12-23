@@ -203,7 +203,7 @@ def parse_markdown(md):
                 alert_type = re.match(r'^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]', q_lines[0]).group(1).lower()
                 q_lines = q_lines[1:]
             inner_html, _ = parse_markdown("\n".join(q_lines))
-            label_map = {"note": "NOTE", "tip": "TIP", "important": "IMPORTANT", "warning": "WARNING", "caution": "CAUTION"}
+            label_map = {"note": "NOTE", "tip": "HISTORY / 小話", "important": "IMPORTANT", "warning": "WARNING", "caution": "CAUTION"}
             out.append(f'<div class="callout callout-{alert_type}"><div class="callout-badge">{label_map[alert_type]}</div>{inner_html}</div>')
             continue
 
@@ -539,6 +539,16 @@ def main():
       font-size: 11px; font-weight: 800; letter-spacing: 0.08em;
       color: var(--accent); margin-bottom: 6px;
     }}
+    .callout-tip {{
+      border-left-color: #0d9488;
+      background: #f0fdfa;
+    }}
+    .callout-tip .callout-badge {{ color: #0f766e; }}
+    [data-theme="dark"] .callout-tip {{
+      background: #042f2e;
+      border-left-color: #2dd4bf;
+    }}
+    [data-theme="dark"] .callout-tip .callout-badge {{ color: #5eead4; }}
 
     .diagram-pre {{
       background: var(--code-bg); color: var(--code-fg);
