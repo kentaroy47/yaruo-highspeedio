@@ -1,10 +1,9 @@
 <!DOCTYPE html>
-<html lang="ja" data-theme="light" data-icon-style="pixel">
+<html lang="ja" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>第8章：回路屋のサインオフ流儀とコントローラ協調（DFI 4.0） | やる夫で学ぶ高速メモリ I/O</title>
-  <link rel="icon" type="image/png" href="images/icon_yaruo_px.png">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
   <style>
     :root {
@@ -82,11 +81,6 @@
       font-weight: 800; font-size: 14.5px; color: var(--text);
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-    .brand-icon {
-      width: 28px; height: 28px; flex-shrink: 0; object-fit: contain;
-    }
-    .brand-icon.icon-px { image-rendering: pixelated; }
-    .brand-icon.icon-il { border-radius: 50%; border: 1.5px solid var(--yaruo-border); }
     .edition-pill {
       font-size: 10.5px; font-weight: 700; padding: 2.5px 8px; border-radius: 999px;
       background: #dcfce7; color: #166534; border: 1px solid #86efac;
@@ -105,13 +99,6 @@
     }
     .btn-primary:hover { opacity: 0.92; color: #fff; }
     #menu-toggle { display: none; }
-
-    /* Icon Mode Visibility Rules (pixel / illust / aa) */
-    [data-icon-style="pixel"] .icon-il { display: none !important; }
-    [data-icon-style="illust"] .icon-px { display: none !important; }
-    [data-icon-style="aa"] .dlg-icon,
-    [data-icon-style="aa"] .brand-icon,
-    [data-icon-style="aa"] .cast-icon { display: none !important; }
 
     .layout {
       max-width: 1380px; margin: 0 auto;
@@ -189,15 +176,12 @@
       gap: 14px; margin: 20px 0 24px;
     }
     .cast-card {
-      display: flex; align-items: center; gap: 14px; padding: 14px 16px;
+      padding: 14px 16px;
       border-radius: 12px; border: 1px solid var(--border);
     }
     .cast-card.yaruo { background: var(--yaruo-bg); border-color: var(--yaruo-border); }
     .cast-card.yaranaio { background: var(--yaranaio-bg); border-color: var(--yaranaio-border); }
-    .cast-icon { width: 52px; height: 52px; flex-shrink: 0; object-fit: contain; }
-    .cast-icon.icon-px { image-rendering: pixelated; }
-    .cast-icon.icon-il { border-radius: 50%; border: 2px solid var(--border); }
-    .cast-title { font-weight: 800; font-size: 14px; margin-bottom: 3px; }
+    .cast-title { font-weight: 800; font-size: 14px; margin-bottom: 4px; }
     .cast-desc { font-size: 12.8px; color: var(--text-muted); line-height: 1.5; }
 
     .hero-actions {
@@ -245,28 +229,15 @@
 
     /* Speech Cards: やる夫 & やらない夫 */
     .dialogue {
-      display: flex; align-items: flex-start; gap: 14px;
-      margin: 18px 0; border-radius: 14px; padding: 14px 18px;
+      margin: 18px 0; border-radius: 12px; padding: 14px 18px;
       border-left: 4px solid; box-shadow: 0 2px 10px rgba(0,0,0,0.035);
     }
     .dialogue-yaruo { background: var(--yaruo-bg); border-color: var(--yaruo-border); }
     .dialogue-yaranaio { background: var(--yaranaio-bg); border-color: var(--yaranaio-border); }
-    .dlg-icon { flex-shrink: 0; margin-top: 2px; }
-    .dlg-icon.icon-px {
-      width: 44px; height: 44px; image-rendering: pixelated; object-fit: contain;
-      background: transparent;
-    }
-    .dlg-icon.icon-il {
-      width: 54px; height: 54px; border-radius: 50%; object-fit: cover; background: #fff;
-      border: 2.5px solid var(--border); box-shadow: 0 2px 6px rgba(15,23,42,0.10);
-    }
-    .dialogue-yaruo .dlg-icon.icon-il { border-color: var(--yaruo-border); }
-    .dialogue-yaranaio .dlg-icon.icon-il { border-color: var(--yaranaio-border); }
-    .dlg-main { min-width: 0; flex: 1; }
-    .dlg-avatar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 5px; }
+    .dlg-avatar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
     .dlg-kaomoji {
       font-family: "MS PGothic", "ＭＳ Ｐゴシック", ui-monospace, Menlo, Consolas, monospace;
-      font-weight: 700; font-size: 12.5px; padding: 1.5px 7px;
+      font-weight: 700; font-size: 13px; padding: 1.5px 8px;
       border-radius: 6px; background: var(--surface); border: 1px solid var(--border);
     }
     .dlg-name { font-size: 12.5px; font-weight: 800; }
@@ -373,9 +344,7 @@
       }
       .sidebar.open { display: block; }
       .edition-pill, .hide-sm { display: none !important; }
-      .dialogue { gap: 10px; padding: 12px 13px; }
-      .dlg-icon.icon-px { width: 36px; height: 36px; }
-      .dlg-icon.icon-il { width: 42px; height: 42px; }
+      .dialogue { padding: 12px 14px; }
       .pager { grid-template-columns: 1fr; }
       .pager-next { text-align: left; }
     }
@@ -387,15 +356,12 @@
     <div class="topbar-left">
       <button id="menu-toggle" class="btn">☰ 目次</button>
       <a class="brand-link" href="index.html">
-        <img class="brand-icon icon-px" src="images/icon_yaruo_px.png" alt="やる夫" width="28" height="28">
-        <img class="brand-icon icon-il" src="images/avatar_yaruo.png" alt="やる夫" width="28" height="28">
         <span class="brand">やる夫で学ぶ高速メモリ I/O【全10章】</span>
       </a>
       <span class="edition-pill">OPEN EDITION</span>
     </div>
     <div class="topbar-actions">
       <a class="btn hide-sm" href="all.html">📄 全章表示</a>
-      <button id="icon-toggle" class="btn" title="アイコン表示切替（ドット絵 / イラスト / AAのみ）">👾 ドット</button>
       <a class="btn hide-sm" href="ddr_memory_io_textbook.md" download>MD</a>
       <button id="theme-toggle" class="btn" title="ダーク／ライト切替">🌙</button>
     </div>
@@ -422,10 +388,10 @@
     <main class="content">
       <div class="breadcrumb"><a href="index.html">表紙・目次</a> <span>/</span> <span>第 8 章</span></div><h2 id="sec-1" class="chapter-h2">第8章：回路屋のサインオフ流儀とコントローラ協調（<code>DFI 4.0</code>）</h2>
 <p class="chapter-tagline">── <code>MC ↔ PHY (DFI 4.0)</code>・異電源 I/O リング分離・<code>BER=10⁻¹⁶</code> Dual-Dirac バスタブ ──</p>
-<div class="dialogue dialogue-yaruo"><img class="dlg-icon icon-px" src="images/icon_yaruo_px.png" alt="やる夫" width="44" height="44" loading="lazy"><img class="dlg-icon icon-il" src="images/avatar_yaruo.png" alt="やる夫" width="54" height="54" loading="lazy"><div class="dlg-main"><div class="dlg-avatar"><span class="dlg-kaomoji">（　＾ω＾）</span><span class="dlg-name">やる夫（初学者）</span></div><div class="dlg-bubble">「アナログ PHY の中身は全部繋がったお！ ところで、よく聞く <strong>DDR コントローラ</strong> と <strong>PHY</strong> って、境目の <strong>DFI 4.0</strong> で具体的に何の信号をやり取りして、どうやってサインオフ（テープアウト合格）するんだお？」</div></div></div>
-<div class="dialogue dialogue-yaranaio"><img class="dlg-icon icon-px" src="images/icon_yaranaio_px.png" alt="やらない夫（高速 I/O 回路屋）" width="44" height="44" loading="lazy"><img class="dlg-icon icon-il" src="images/avatar_yaranaio.png" alt="やらない夫（高速 I/O 回路屋）" width="54" height="54" loading="lazy"><div class="dlg-main"><div class="dlg-avatar"><span class="dlg-kaomoji">（　´_ゝ`）</span><span class="dlg-name">やらない夫（高速 I/O 回路屋）</span></div><div class="dlg-bubble">「デジタルの <strong>コントローラ（MC）</strong> とアナログの <strong>PHY</strong> は、業界標準 <strong>DFI 4.0（DDR PHY Interface）</strong> でキレイに役割分担されている：」</div></div></div>
+<div class="dialogue dialogue-yaruo"><div class="dlg-avatar"><span class="dlg-kaomoji">（　＾ω＾）</span><span class="dlg-name">やる夫（初学者）</span></div><div class="dlg-bubble">「アナログ PHY の中身は全部繋がったお！ ところで、よく聞く <strong>DDR コントローラ</strong> と <strong>PHY</strong> って、境目の <strong>DFI 4.0</strong> で具体的に何の信号をやり取りして、どうやってサインオフ（テープアウト合格）するんだお？」</div></div>
+<div class="dialogue dialogue-yaranaio"><div class="dlg-avatar"><span class="dlg-kaomoji">（　´_ゝ`）</span><span class="dlg-name">やらない夫（高速 I/O 回路屋）</span></div><div class="dlg-bubble">「デジタルの <strong>コントローラ（MC）</strong> とアナログの <strong>PHY</strong> は、業界標準 <strong>DFI 4.0（DDR PHY Interface）</strong> でキレイに役割分担されている：」</div></div>
 <div class="table-wrap"><table><thead><tr><th style="text-align:left">役割</th><th style="text-align:left">DDR4 コントローラ（純デジタル RTL）</th><th style="text-align:left">DDR4 PHY（Mixed-Signal マクロ）</th></tr></thead><tbody><tr><td style="text-align:left"><strong>主な仕事</strong></td><td style="text-align:left">AXI4→16 バンク Open-Page スケジューリング、全 JEDEC タイミング強制（<code>tRCD/tRP/tRAS/tWR/tFAW/tREFI/ZQCS</code>）、コールドブート（<code>RESET_n→MR3..MR0→ZQCL</code>）＆ 5 段階トレーニング司令塔</td><td style="text-align:left">8:1 シリアライザ・1:8 デシリアライザ、PLL/PI 位相制御、POD12 TX/RX/ZQ アナログ回路、グリッチフリー <code>DQS Gate</code>、<strong>非同期 DQS→Core Read Capture FIFO</strong></td></tr><tr><td style="text-align:left"><strong>DFI 4.0 主要信号</strong></td><td style="text-align:left">コマンド（<code>dfi_act_n/ras_n/cas_n/we_n/bg/ba/addr</code>）、書込指示（<code>dfi_wrdata_en / wrdata / mask</code>）、読出指示（<code>dfi_rddata_en</code>）、更新要求（<code>dfi_ctrlupd_req</code>）※商用 SoC は <code>1:4</code> 周波数比（例：400 MHz MC ↔ 1.6 GHz DQS）が主流</td><td style="text-align:left">読出完了＆データ（<code>dfi_rddata_valid / dfi_rddata</code>）、更新応答（<code>dfi_ctrlupd_ack</code>）、トレーニング結果（WL <code>DQ[0]</code>、DGAT 早遅フラグ）</td></tr></tbody></table></div>
-<div class="dialogue dialogue-yaranaio"><img class="dlg-icon icon-px" src="images/icon_yaranaio_px.png" alt="やらない夫（高速 I/O 回路屋）" width="44" height="44" loading="lazy"><img class="dlg-icon icon-il" src="images/avatar_yaranaio.png" alt="やらない夫（高速 I/O 回路屋）" width="54" height="54" loading="lazy"><div class="dlg-main"><div class="dlg-avatar"><span class="dlg-kaomoji">（　´_ゝ`）</span><span class="dlg-name">やらない夫（高速 I/O 回路屋）</span></div><div class="dlg-bubble">「そして回路屋が『典型条件（TT 25℃）の回路図シムで動いたからテープアウト！』なんてやったら 9 割死ぬ。必ず <strong>① 全 PVT コーナー、② 局所モンテカルロ（<code>3σ</code>）、③ 実サブサーキット <code>stb</code>、④ <code>trannoise</code> ジッタ解析、⑤ 電圧ルール込み DRC / LVS / 最悪温度・寄生 RC 抽出（PEX）再シム、⑥ ピン精度 RTL＋AMS 協調検証</strong> の 6 段階ゲートを通すんだ！<br>さらに物理フロアプランで絶対に見落としてはいけないのが <strong>異電源 I/O リングの電源分離セル（Power-Cut Breaker Cell）</strong> だ！ 隣接する I/O パッドセル同士は上層メタルの電源リングが水平に繋がっているため、<code>1.2 V VDDQ</code> 領域と <code>0.8 V アナログ電源</code> 領域の境界に専用の電源分離セルを挟まないと <strong>2 つの電源がチップ外周で直結ショート</strong> する大事故になる！</div></div></div>
+<div class="dialogue dialogue-yaranaio"><div class="dlg-avatar"><span class="dlg-kaomoji">（　´_ゝ`）</span><span class="dlg-name">やらない夫（高速 I/O 回路屋）</span></div><div class="dlg-bubble">「そして回路屋が『典型条件（TT 25℃）の回路図シムで動いたからテープアウト！』なんてやったら 9 割死ぬ。必ず <strong>① 全 PVT コーナー、② 局所モンテカルロ（<code>3σ</code>）、③ 実サブサーキット <code>stb</code>、④ <code>trannoise</code> ジッタ解析、⑤ 電圧ルール込み DRC / LVS / 最悪温度・寄生 RC 抽出（PEX）再シム、⑥ ピン精度 RTL＋AMS 協調検証</strong> の 6 段階ゲートを通すんだ！<br>さらに物理フロアプランで絶対に見落としてはいけないのが <strong>異電源 I/O リングの電源分離セル（Power-Cut Breaker Cell）</strong> だ！ 隣接する I/O パッドセル同士は上層メタルの電源リングが水平に繋がっているため、<code>1.2 V VDDQ</code> 領域と <code>0.8 V アナログ電源</code> 領域の境界に専用の電源分離セルを挟まないと <strong>2 つの電源がチップ外周で直結ショート</strong> する大事故になる！</div></div>
 <p class="md-p">全体ブロック図・電源分離コンセプト・そして <strong><code>BER = 10⁻¹⁶</code> Dual-Dirac バスタブ曲線（図 8-1）</strong> を見てみろ！」</p>
 <figure class="fig-card"><div class="fig-img-wrap" data-zoom-src="images/pub_phy_architecture_and_bathtub.png"><img src="images/pub_phy_architecture_and_bathtub.png" alt="DDR4 PHY Architecture, Dual-Domain Power-Cut Concept, and Dual-Dirac Bathtub" loading="lazy"><span class="zoom-hint">クリックで拡大</span></div><figcaption>図 8-1【システム構成・物理分離・サインオフ解析】：(a) デジタル PHY（8:1 / 1:8 ＋ 5 段階学習 FSM）↔ クロッキング（PLL + 3× CML PI）↔ デュアル電源 POD12 アナログマクロ ↔ 基板＋DRAM＋<span class="math-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mrow><mi>Z</mi><mi>Q</mi></mrow></msub><mo>=</mo><mn>240</mn><mtext> </mtext><mi mathvariant="normal">Ω</mi></mrow><annotation encoding="application/x-tex">R_{ZQ}=240\,\Omega</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9694em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.00773em;">R</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0077em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">ZQ</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">240</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">Ω</span></span></span></span></span> の全体接続、(b) <code>1.2 V VDDQ</code> と <code>0.8 V</code> アナログ I/O リング境界の電源分離セル（Power-Cut Cell）概念図、(c) 実測ランダムジッタ <span class="math-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mtext>RJ</mtext></msub></mrow><annotation encoding="application/x-tex">\sigma_{\text{RJ}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">σ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">RJ</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span> と決定性ジッタ <span class="math-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext>DJ</mtext></mrow><annotation encoding="application/x-tex">\text{DJ}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord">DJ</span></span></span></span></span></span> から Dual-Dirac モデル（<span class="math-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext>BER</mtext><mo>=</mo><mn>1</mn><msup><mn>0</mn><mrow><mo>−</mo><mn>16</mn></mrow></msup><mtext>  </mtext><mo>⟺</mo><mtext>  </mtext><mi>Q</mi><mo>=</mo><msqrt><mn>2</mn></msqrt><mtext> </mtext><msup><mtext>erfc</mtext><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo stretchy="false">(</mo><mn>2</mn><mo>×</mo><mn>1</mn><msup><mn>0</mn><mrow><mo>−</mo><mn>16</mn></mrow></msup><mo stretchy="false">)</mo><mo>≈</mo><mn mathvariant="bold">8.22</mn></mrow><annotation encoding="application/x-tex">\text{BER}=10^{-16} \iff Q = \sqrt{2}\,\text{erfc}^{-1}(2\times 10^{-16}) \approx \mathbf{8.22}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord">BER</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8381em;vertical-align:-0.024em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">16</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">⟺</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">Q</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.1572em;vertical-align:-0.25em;"></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.9072em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord">2</span></span></span><span style="top:-2.8672em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewBox="0 0 400000 1080" preserveAspectRatio="xMinYMin slice"><path d="M95,702
 c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
@@ -439,7 +405,7 @@ H400000v40H845.2724
 s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
 c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
 M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1328em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord text"><span class="mord">erfc</span></span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8984em;"><span style="top:-3.1473em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">1</span></span></span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">16</span></span></span></span></span></span></span></span></span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord"><span class="mord mathbf">8.22</span></span></span></span></span></span>、総ジッタ <span class="math-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext>TJ</mtext><mo>=</mo><mtext>DJ</mtext><mo>+</mo><mn>2</mn><mi>Q</mi><msub><mi>σ</mi><mtext>RJ</mtext></msub></mrow><annotation encoding="application/x-tex">\text{TJ} = \text{DJ} + 2 Q \sigma_{\text{RJ}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord">TJ</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord text"><span class="mord">DJ</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord">2</span><span class="mord mathnormal">Q</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">σ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">RJ</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span>）で外挿したバスタブ曲線と JEDEC <code>0.20 UI</code> マスク比較。</figcaption></figure>
-<div class="dialogue dialogue-yaruo"><img class="dlg-icon icon-px" src="images/icon_yaruo_px.png" alt="やる夫" width="44" height="44" loading="lazy"><img class="dlg-icon icon-il" src="images/avatar_yaruo.png" alt="やる夫" width="54" height="54" loading="lazy"><div class="dlg-main"><div class="dlg-avatar"><span class="dlg-kaomoji">（　＾ω＾）</span><span class="dlg-name">やる夫（初学者）</span></div><div class="dlg-bubble">「うおおお！！ 1 京ビット（<span class="math-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><msup><mn>0</mn><mn>16</mn></msup></mrow><annotation encoding="application/x-tex">10^{16}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">16</span></span></span></span></span></span></span></span></span></span></span></span></span> ビット）全部 SPICE で回すと何百年もかかるから、数千 UI の過渡雑音シムから <strong>Dual-Dirac の</strong> <span class="math-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mo>≈</mo><mn>8.22</mn></mrow><annotation encoding="application/x-tex">Q \approx 8.22</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">Q</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">8.22</span></span></span></span></span> で <span class="math-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><msup><mn>0</mn><mrow><mo>−</mo><mn>16</mn></mrow></msup></mrow><annotation encoding="application/x-tex">10^{-16}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">16</span></span></span></span></span></span></span></span></span></span></span></span></span> のバスタブ底を外挿するんだおね！！ そして図 8-1(b) の赤壁（Power-Cut Cell）のリアルさよ……現場の知恵の塊だお！！」</div></div></div>
+<div class="dialogue dialogue-yaruo"><div class="dlg-avatar"><span class="dlg-kaomoji">（　＾ω＾）</span><span class="dlg-name">やる夫（初学者）</span></div><div class="dlg-bubble">「うおおお！！ 1 京ビット（<span class="math-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><msup><mn>0</mn><mn>16</mn></msup></mrow><annotation encoding="application/x-tex">10^{16}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">16</span></span></span></span></span></span></span></span></span></span></span></span></span> ビット）全部 SPICE で回すと何百年もかかるから、数千 UI の過渡雑音シムから <strong>Dual-Dirac の</strong> <span class="math-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mo>≈</mo><mn>8.22</mn></mrow><annotation encoding="application/x-tex">Q \approx 8.22</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">Q</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">8.22</span></span></span></span></span> で <span class="math-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><msup><mn>0</mn><mrow><mo>−</mo><mn>16</mn></mrow></msup></mrow><annotation encoding="application/x-tex">10^{-16}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">16</span></span></span></span></span></span></span></span></span></span></span></span></span> のバスタブ底を外挿するんだおね！！ そして図 8-1(b) の赤壁（Power-Cut Cell）のリアルさよ……現場の知恵の塊だお！！」</div></div>
 <div class="callout callout-tip"><div class="callout-badge">HISTORY / 小話</div><p class="md-p"><strong>📜 業界小話：過去〜現在のメモリ通信 PHY は誰がリードしているのか？</strong></p>
 <ul class="md-list"><li><strong>1990〜2000年代（基礎を創った時代）</strong>：<strong>Rambus</strong> と <strong>Stanford 勢（Mark Horowitz / William Dally 研究室）</strong> が伝送線路・DLL/PI・TX FFE・DFE・PAM4 の基礎を切り拓き、<strong>Intel・IBM・東芝・Samsung</strong> が実シリコンへ落とし込んだ。</li><li><strong>2010年代（用途別の 4 大分岐 ＆ 外販 IP 集約の時代）</strong>：<ul><li><strong>スマホ LPDDR4/4X/5 革命</strong>：<strong>Apple（A シリーズ内製 PHY）・Qualcomm・Samsung</strong> が主導し、<code>LVSTL</code> 極小振幅終端や <code>FSP</code> 瞬時切替で省電力 I/O を一気に進化させた。</li><li><strong>サーバ DDR4（POD12）＆ バッファチップ</strong>：<strong>Intel</strong> と DRAM 3 強が POD12・VrefDQ 学習を普及させ、DIMM バッファ（RCD/DB）では <strong>IDT（現 Renesas）・Montage・Rambus</strong> が台頭。</li><li><strong>HBM1/2 ＆ GDDR5X/6 の幕開け</strong>：<strong>AMD × SK hynix</strong> が HBM1 を切り拓き、続く <strong>HBM2（2016）</strong> では <strong>Samsung</strong> 量産と <strong>NVIDIA（P100/V100）</strong> の 2.5D シリコンインターポーザ採用で AI 時代の原型が完成。並列で <strong>Micron / Samsung / SK hynix</strong> と GPU 勢が GDDR5X/GDDR6（14–16 Gbps）へ到達。</li><li><strong>外販 IP の 2 強集約</strong>：<strong>Cadence が 2010 年に Denali を買収</strong>して <strong>Synopsys</strong> との 2 強体制が確立。一方 Rambus は 2010–2013 年に DRAM 3 社と和解し、2016 年の Snowbush 買収を経て高速 IP・サーバチップ路線へ転換した。</li></ul></li><li><strong>現在（2024–2026：3 層でリードする時代）</strong>：<ul><li><strong>外販ハード PHY IP の 2 大巨頭</strong>：<strong>Synopsys</strong> と <strong>Cadence</strong> が DDR5 / LPDDR5X / GDDR7 / HBM4 の先端ノード PHY IP 市場を牽引（特に <strong>Cadence は 2023 年に Rambus の SerDes・メモリ PHY IP 事業を買収</strong>して体制を一気に強化）。</li><li><strong>Rambus の現在地</strong>：アナログ PHY IP 売却後は、データセンター向け <strong>DDR5 サーバ DIMM チップセット（RCD / MRCD / MDB / PMIC）</strong> と <strong>HBM4/HBM4E デジタルコントローラ IP</strong> のトッププレイヤーとして存在感を発揮している。</li><li><strong>自社内製（In-House）＆ DRAM 側</strong>：超巨大プレイヤー（<strong>NVIDIA</strong>［Dally/Poulton の系譜を継ぐ GDDR7・HBM・NVLink PHY］、<strong>AMD、Apple、Intel、Qualcomm、Broadcom</strong>）は最先端 PHY を自社設計しつつ、DRAM ダイ側の I/O・4-tap DFE・HBM4 ロジックベースダイは <strong>SK hynix・Samsung・Micron</strong> の 3 強が先頭を走っている。</li></ul></li></ul></div>
 <div class="callout callout-tip"><div class="callout-badge">HISTORY / 小話</div><p class="md-p"><strong>📜 系譜コラム：高速 I/O 回路界を牽引した 4 人の学術系譜（Stanford・Berkeley・Toronto）</strong><br>現代の高速 I/O・SerDes・メモリ PHY の研究者たちを辿ると、驚くほど少数の伝説的研究室へと収束する。</p>
@@ -465,21 +431,6 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
       root.setAttribute('data-theme', next);
       localStorage.setItem('ddr-theme', next);
       themeBtn.textContent = next === 'dark' ? '☀️' : '🌙';
-    });
-
-    // Icon Style toggle (pixel [default, Yaruo-DSP tribute] -> illust -> aa)
-    const iconModes = ['pixel', 'illust', 'aa'];
-    const iconLabels = { pixel: '👾 ドット', illust: '🎨 イラスト', aa: '📝 AAのみ' };
-    const iconBtn = document.getElementById('icon-toggle');
-    let curIcon = localStorage.getItem('ddr-icon-style') || 'pixel';
-    if (!iconModes.includes(curIcon)) curIcon = 'pixel';
-    root.setAttribute('data-icon-style', curIcon);
-    iconBtn.textContent = iconLabels[curIcon];
-    iconBtn.addEventListener('click', () => {
-      curIcon = iconModes[(iconModes.indexOf(curIcon) + 1) % iconModes.length];
-      root.setAttribute('data-icon-style', curIcon);
-      localStorage.setItem('ddr-icon-style', curIcon);
-      iconBtn.textContent = iconLabels[curIcon];
     });
 
     // Mobile TOC toggle

@@ -1,10 +1,9 @@
 <!DOCTYPE html>
-<html lang="ja" data-theme="light" data-icon-style="pixel">
+<html lang="ja" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>第5章：DDR4 POD12 の回路屋視点（2014〜） | やる夫で学ぶ高速メモリ I/O</title>
-  <link rel="icon" type="image/png" href="images/icon_yaruo_px.png">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
   <style>
     :root {
@@ -82,11 +81,6 @@
       font-weight: 800; font-size: 14.5px; color: var(--text);
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-    .brand-icon {
-      width: 28px; height: 28px; flex-shrink: 0; object-fit: contain;
-    }
-    .brand-icon.icon-px { image-rendering: pixelated; }
-    .brand-icon.icon-il { border-radius: 50%; border: 1.5px solid var(--yaruo-border); }
     .edition-pill {
       font-size: 10.5px; font-weight: 700; padding: 2.5px 8px; border-radius: 999px;
       background: #dcfce7; color: #166534; border: 1px solid #86efac;
@@ -105,13 +99,6 @@
     }
     .btn-primary:hover { opacity: 0.92; color: #fff; }
     #menu-toggle { display: none; }
-
-    /* Icon Mode Visibility Rules (pixel / illust / aa) */
-    [data-icon-style="pixel"] .icon-il { display: none !important; }
-    [data-icon-style="illust"] .icon-px { display: none !important; }
-    [data-icon-style="aa"] .dlg-icon,
-    [data-icon-style="aa"] .brand-icon,
-    [data-icon-style="aa"] .cast-icon { display: none !important; }
 
     .layout {
       max-width: 1380px; margin: 0 auto;
@@ -189,15 +176,12 @@
       gap: 14px; margin: 20px 0 24px;
     }
     .cast-card {
-      display: flex; align-items: center; gap: 14px; padding: 14px 16px;
+      padding: 14px 16px;
       border-radius: 12px; border: 1px solid var(--border);
     }
     .cast-card.yaruo { background: var(--yaruo-bg); border-color: var(--yaruo-border); }
     .cast-card.yaranaio { background: var(--yaranaio-bg); border-color: var(--yaranaio-border); }
-    .cast-icon { width: 52px; height: 52px; flex-shrink: 0; object-fit: contain; }
-    .cast-icon.icon-px { image-rendering: pixelated; }
-    .cast-icon.icon-il { border-radius: 50%; border: 2px solid var(--border); }
-    .cast-title { font-weight: 800; font-size: 14px; margin-bottom: 3px; }
+    .cast-title { font-weight: 800; font-size: 14px; margin-bottom: 4px; }
     .cast-desc { font-size: 12.8px; color: var(--text-muted); line-height: 1.5; }
 
     .hero-actions {
@@ -245,28 +229,15 @@
 
     /* Speech Cards: やる夫 & やらない夫 */
     .dialogue {
-      display: flex; align-items: flex-start; gap: 14px;
-      margin: 18px 0; border-radius: 14px; padding: 14px 18px;
+      margin: 18px 0; border-radius: 12px; padding: 14px 18px;
       border-left: 4px solid; box-shadow: 0 2px 10px rgba(0,0,0,0.035);
     }
     .dialogue-yaruo { background: var(--yaruo-bg); border-color: var(--yaruo-border); }
     .dialogue-yaranaio { background: var(--yaranaio-bg); border-color: var(--yaranaio-border); }
-    .dlg-icon { flex-shrink: 0; margin-top: 2px; }
-    .dlg-icon.icon-px {
-      width: 44px; height: 44px; image-rendering: pixelated; object-fit: contain;
-      background: transparent;
-    }
-    .dlg-icon.icon-il {
-      width: 54px; height: 54px; border-radius: 50%; object-fit: cover; background: #fff;
-      border: 2.5px solid var(--border); box-shadow: 0 2px 6px rgba(15,23,42,0.10);
-    }
-    .dialogue-yaruo .dlg-icon.icon-il { border-color: var(--yaruo-border); }
-    .dialogue-yaranaio .dlg-icon.icon-il { border-color: var(--yaranaio-border); }
-    .dlg-main { min-width: 0; flex: 1; }
-    .dlg-avatar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 5px; }
+    .dlg-avatar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
     .dlg-kaomoji {
       font-family: "MS PGothic", "ＭＳ Ｐゴシック", ui-monospace, Menlo, Consolas, monospace;
-      font-weight: 700; font-size: 12.5px; padding: 1.5px 7px;
+      font-weight: 700; font-size: 13px; padding: 1.5px 8px;
       border-radius: 6px; background: var(--surface); border: 1px solid var(--border);
     }
     .dlg-name { font-size: 12.5px; font-weight: 800; }
@@ -373,9 +344,7 @@
       }
       .sidebar.open { display: block; }
       .edition-pill, .hide-sm { display: none !important; }
-      .dialogue { gap: 10px; padding: 12px 13px; }
-      .dlg-icon.icon-px { width: 36px; height: 36px; }
-      .dlg-icon.icon-il { width: 42px; height: 42px; }
+      .dialogue { padding: 12px 14px; }
       .pager { grid-template-columns: 1fr; }
       .pager-next { text-align: left; }
     }
@@ -387,15 +356,12 @@
     <div class="topbar-left">
       <button id="menu-toggle" class="btn">☰ 目次</button>
       <a class="brand-link" href="index.html">
-        <img class="brand-icon icon-px" src="images/icon_yaruo_px.png" alt="やる夫" width="28" height="28">
-        <img class="brand-icon icon-il" src="images/avatar_yaruo.png" alt="やる夫" width="28" height="28">
         <span class="brand">やる夫で学ぶ高速メモリ I/O【全10章】</span>
       </a>
       <span class="edition-pill">OPEN EDITION</span>
     </div>
     <div class="topbar-actions">
       <a class="btn hide-sm" href="all.html">📄 全章表示</a>
-      <button id="icon-toggle" class="btn" title="アイコン表示切替（ドット絵 / イラスト / AAのみ）">👾 ドット</button>
       <a class="btn hide-sm" href="ddr_memory_io_textbook.md" download>MD</a>
       <button id="theme-toggle" class="btn" title="ダーク／ライト切替">🌙</button>
     </div>
@@ -422,13 +388,13 @@
     <main class="content">
       <div class="breadcrumb"><a href="index.html">表紙・目次</a> <span>/</span> <span>第 5 章</span></div><h2 id="sec-1" class="chapter-h2">第5章：DDR4 <code>POD12</code> の回路屋視点（2014〜）</h2>
 <p class="chapter-tagline">── <code>&#x27;1&#x27;</code>＆Hi-Z 電流ゼロ＋<code>DBI</code>・PD 実動作点 <code>0.50 V (0.42 VDDQ)</code> の罠・6-bit <code>VrefDQ</code> DAC ──</p>
-<div class="dialogue dialogue-yaruo"><img class="dlg-icon icon-px" src="images/icon_yaruo_px.png" alt="やる夫" width="44" height="44" loading="lazy"><img class="dlg-icon icon-il" src="images/avatar_yaruo.png" alt="やる夫" width="54" height="54" loading="lazy"><div class="dlg-main"><div class="dlg-avatar"><span class="dlg-kaomoji">（　＾ω＾）</span><span class="dlg-name">やる夫（初学者）</span></div><div class="dlg-bubble">「さあいよいよ主戦場、<strong>DDR4（<code>1.2 V</code>, <code>2400〜3200 MT/s</code>, JEDEC JESD79-4）</strong> だお！<br>さっき図 2-1(c) で見た <strong><code>POD12</code>（Pseudo Open Drain, <span class="math-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mrow><mi>D</mi><mi>D</mi><mi>Q</mi></mrow></msub></mrow><annotation encoding="application/x-tex">V_{DDQ}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9694em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.22222em;">V</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.2222em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.02778em;">DD</span><span class="mord mathnormal mtight">Q</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span></span> プルアップ終端）</strong> って、DDR3 の <code>SSTL</code> と比べてそんなにスゴいのかお？」</div></div></div>
-<div class="dialogue dialogue-yaranaio"><img class="dlg-icon icon-px" src="images/icon_yaranaio_px.png" alt="やらない夫（高速 I/O 回路屋）" width="44" height="44" loading="lazy"><img class="dlg-icon icon-il" src="images/avatar_yaranaio.png" alt="やらない夫（高速 I/O 回路屋）" width="54" height="54" loading="lazy"><div class="dlg-main"><div class="dlg-avatar"><span class="dlg-kaomoji">（　´_ゝ`）</span><span class="dlg-name">やらない夫（高速 I/O 回路屋）</span></div><div class="dlg-bubble">「図 2-1(b) と (c) を比べれば一目瞭然だ！ <code>POD12</code> は終端抵抗を <strong>VDDQ 側プルアップだけ</strong> にしたことで、<strong>2 重の省電力マジック</strong> を達成した（出典：Micron TN-40-40 <em>DDR4 Point-to-Point Design Guide</em>）：」</div></div></div>
+<div class="dialogue dialogue-yaruo"><div class="dlg-avatar"><span class="dlg-kaomoji">（　＾ω＾）</span><span class="dlg-name">やる夫（初学者）</span></div><div class="dlg-bubble">「さあいよいよ主戦場、<strong>DDR4（<code>1.2 V</code>, <code>2400〜3200 MT/s</code>, JEDEC JESD79-4）</strong> だお！<br>さっき図 2-1(c) で見た <strong><code>POD12</code>（Pseudo Open Drain, <span class="math-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mrow><mi>D</mi><mi>D</mi><mi>Q</mi></mrow></msub></mrow><annotation encoding="application/x-tex">V_{DDQ}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9694em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.22222em;">V</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.2222em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.02778em;">DD</span><span class="mord mathnormal mtight">Q</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span></span> プルアップ終端）</strong> って、DDR3 の <code>SSTL</code> と比べてそんなにスゴいのかお？」</div></div>
+<div class="dialogue dialogue-yaranaio"><div class="dlg-avatar"><span class="dlg-kaomoji">（　´_ゝ`）</span><span class="dlg-name">やらない夫（高速 I/O 回路屋）</span></div><div class="dlg-bubble">「図 2-1(b) と (c) を比べれば一目瞭然だ！ <code>POD12</code> は終端抵抗を <strong>VDDQ 側プルアップだけ</strong> にしたことで、<strong>2 重の省電力マジック</strong> を達成した（出典：Micron TN-40-40 <em>DDR4 Point-to-Point Design Guide</em>）：」</div></div>
 <ol class="md-list"><li><strong><code>&#x27;1&#x27;</code>（High）送信時も、バス待機（Hi-Z）中も、直流電流が完全に <code>0.0 mA</code>！</strong><ul><li>DDR2/3 のテブナン ODT（<code>2·RTT || 2·RTT</code>）は ODT が ON の間つねに <code>VDDQ → GND</code> に貫通電流が流れ、しかも <code>&#x27;1&#x27;</code> でも <code>&#x27;0&#x27;</code> でも電流を食った。<code>POD12</code> は <strong><code>&#x27;0&#x27;</code>（Low）を下に引く時だけ電流が流れる</strong>！</li><li>さらに <strong>DBI（Data Bus Inversion）</strong> で、8 本中 <code>&#x27;0&#x27;</code> が 5 本以上あったら全ビット反転して <code>&#x27;1&#x27;</code> を 5 本以上に増やし、<code>DBI_n = 0</code> で通知することで消費電力と SSN を徹底削減する！</li></ul></li><li><strong>Bank Group（4 BG × 4 Bank ＝ 16 バンク）</strong>：<ul><li>別バンクグループなら <strong><code>tCCD_S = 4 tCK</code></strong>（隙間ゼロ 100% 帯域）、同バンクグループは <strong><code>tCCD_L = 8 tCK</code></strong> と分離し、遅いコアと <code>3200 MT/s</code> I/O を両立させた。</li></ul></li></ol>
-<div class="dialogue dialogue-yaruo"><img class="dlg-icon icon-px" src="images/icon_yaruo_shock_px.png" alt="やる夫（驚き）" width="44" height="44" loading="lazy"><img class="dlg-icon icon-il" src="images/avatar_yaruo_shock.png" alt="やる夫（驚き）" width="54" height="54" loading="lazy"><div class="dlg-main"><div class="dlg-avatar"><span class="dlg-kaomoji">（；＾ω＾）</span><span class="dlg-name">やる夫（初学者）</span></div><div class="dlg-bubble">「でもさ、<code>POD12</code> って <code>&#x27;1&#x27;</code> が <code>1.20 V</code>、<code>&#x27;0&#x27;</code> が <code>34.3 / (34.3 + 48.0) × 1.20 = 0.50 V</code> ってことは、真ん中が半分（<code>0.60 V</code>）じゃなくて <strong><code>0.85 V</code>（約 71% <span class="math-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mrow><mi>D</mi><mi>D</mi><mi>Q</mi></mrow></msub></mrow><annotation encoding="application/x-tex">V_{DDQ}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9694em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.22222em;">V</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.2222em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.02778em;">DD</span><span class="mord mathnormal mtight">Q</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span></span>）</strong> にズレるんだおね？ 回路設計でヤバい罠とかあるのかお？」</div></div></div>
-<div class="dialogue dialogue-yaranaio"><img class="dlg-icon icon-px" src="images/icon_yaranaio_px.png" alt="やらない夫（高速 I/O 回路屋）" width="44" height="44" loading="lazy"><img class="dlg-icon icon-il" src="images/avatar_yaranaio.png" alt="やらない夫（高速 I/O 回路屋）" width="54" height="54" loading="lazy"><div class="dlg-main"><div class="dlg-avatar"><span class="dlg-kaomoji">（　´_ゝ`）</span><span class="dlg-name">やらない夫（高速 I/O 回路屋）</span></div><div class="dlg-bubble">「大アリだ！ 回路屋が必ず引っかかる <strong>2 大トラップ</strong> を叩き込んでおこう！」</div></div></div>
+<div class="dialogue dialogue-yaruo"><div class="dlg-avatar"><span class="dlg-kaomoji">（；＾ω＾）</span><span class="dlg-name">やる夫（初学者）</span></div><div class="dlg-bubble">「でもさ、<code>POD12</code> って <code>&#x27;1&#x27;</code> が <code>1.20 V</code>、<code>&#x27;0&#x27;</code> が <code>34.3 / (34.3 + 48.0) × 1.20 = 0.50 V</code> ってことは、真ん中が半分（<code>0.60 V</code>）じゃなくて <strong><code>0.85 V</code>（約 71% <span class="math-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mrow><mi>D</mi><mi>D</mi><mi>Q</mi></mrow></msub></mrow><annotation encoding="application/x-tex">V_{DDQ}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9694em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.22222em;">V</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.2222em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.02778em;">DD</span><span class="mord mathnormal mtight">Q</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span></span>）</strong> にズレるんだおね？ 回路設計でヤバい罠とかあるのかお？」</div></div>
+<div class="dialogue dialogue-yaranaio"><div class="dlg-avatar"><span class="dlg-kaomoji">（　´_ゝ`）</span><span class="dlg-name">やらない夫（高速 I/O 回路屋）</span></div><div class="dlg-bubble">「大アリだ！ 回路屋が必ず引っかかる <strong>2 大トラップ</strong> を叩き込んでおこう！」</div></div>
 <ol class="md-list"><li><strong>トラップ①：PD（NMOS）校正電圧の罠 ──「<code>0.50 V (≈ 0.42 VDDQ)</code>」と「<code>0.50 VDDQ (0.60 V)</code>」を混同するな！</strong><ul><li>POD12 で <code>&#x27;0&#x27;</code> を出力する実動作点は <span class="math-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mrow><mi>O</mi><mi>L</mi></mrow></msub><mo>=</mo><mfrac><mn>34.3</mn><mrow><mn>34.3</mn><mo>+</mo><mn>48.0</mn></mrow></mfrac><mo>×</mo><mn>1.20</mn><mtext> </mtext><mtext>V</mtext><mo>=</mo><mrow><mn mathvariant="bold">0.50</mn><mtext> </mtext><mtext>V</mtext><mo>≈</mo><mn mathvariant="bold">0.42</mn><mtext> </mtext><msub><mi mathvariant="bold">V</mi><mrow><mi mathvariant="bold">D</mi><mi mathvariant="bold">D</mi><mi mathvariant="bold">Q</mi></mrow></msub></mrow></mrow><annotation encoding="application/x-tex">V_{OL} = \frac{34.3}{34.3+48.0} \times 1.20\,\text{V} = \mathbf{0.50\,\text{V} \approx 0.42\,V_{DDQ}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.22222em;">V</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.2222em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.02778em;">O</span><span class="mord mathnormal mtight">L</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.2484em;vertical-align:-0.4033em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8451em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">34.3</span><span class="mbin mtight">+</span><span class="mord mtight">48.0</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">34.3</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.4033em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">1.20</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord text"><span class="mord">V</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.9722em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathbf">0.50</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord text"><span class="mord">V</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord mathbf">0.42</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathbf" style="margin-right:0.01597em;">V</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3303em;"><span style="top:-2.55em;margin-left:-0.016em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathbf mtight">DDQ</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span></span></span>（<code>60 Ω</code> ODT なら <code>0.43 V</code>）で、NMOS は深い線形領域にある。</li><li>もしうっかり PU と同じ <code>2/3 VDDQ (0.80 V)</code> で PD を校正すると、飽和領域寄りで抵抗が大きく見えるため、実動作点 <code>0.50 V</code> で使った瞬間に抵抗が <strong><code>-20%</code> 以上も低くズレてしまう</strong>！</li><li>そのため実務設計では、PD 側の ZQ ミラー校正電圧を <code>0.50 VDDQ (0.60 V)</code> あるいは <code>0.45 VDDQ</code> 付近の線形領域へ下げて比較し、実動作点 <code>0.50 V</code> での <span class="math-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mrow><mi>o</mi><mi>n</mi></mrow></msub></mrow><annotation encoding="application/x-tex">R_{on}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.00773em;">R</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0077em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">o</span><span class="mord mathnormal mtight">n</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span> 誤差を数％以内へ抑え込むんだ！</li></ul></li><li><strong>トラップ②：内蔵 6-bit <code>VrefDQ</code> DAC（<code>60%〜91.5% VDDQ</code>）のバイナリ vs サーモメータ問題</strong><ul><li>POD12 は ODT 設定や <span class="math-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mrow><mi>o</mi><mi>n</mi></mrow></msub></mrow><annotation encoding="application/x-tex">R_{on}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.00773em;">R</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0077em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">o</span><span class="mord mathnormal mtight">n</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span> で最適な判定ラインが動くため、チップ内蔵の 6-bit <code>VrefDQ</code> DAC が必須になる。</li><li>もし単純な <strong>バイナリ重み付け抵抗 DAC</strong> で組むと、スイッチ抵抗 <span class="math-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mtext>sw</mtext></msub></mrow><annotation encoding="application/x-tex">R_{\text{sw}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.00773em;">R</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0077em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">sw</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span> のミスマッチで <strong><code>Code 31 → 32</code> の MSB 切替点に大きな段差（DNL 悪化・非単調リスク！）</strong> が出やすい。商用量産 PHY ではここを <strong>上位サーモメータ＋下位バイナリのセグメント抵抗ストリング DAC</strong> にして単調性を構造保証するのが定石だ！</li></ul></li></ol>
-<div class="dialogue dialogue-yaruo"><img class="dlg-icon icon-px" src="images/icon_yaruo_px.png" alt="やる夫" width="44" height="44" loading="lazy"><img class="dlg-icon icon-il" src="images/avatar_yaruo.png" alt="やる夫" width="54" height="54" loading="lazy"><div class="dlg-main"><div class="dlg-avatar"><span class="dlg-kaomoji">（　＾ω＾）</span><span class="dlg-name">やる夫（初学者）</span></div><div class="dlg-bubble">「おおお！ <code>0.50 V</code>（実動作点＝<code>0.42 VDDQ</code>）と <code>0.50 VDDQ</code>（<code>0.60 V</code>）の区別に、バイナリ DAC の <code>31→32</code> 段差まで……マジで現場の回路レビュー聞いてるみたいだお！！」</div></div></div>
+<div class="dialogue dialogue-yaruo"><div class="dlg-avatar"><span class="dlg-kaomoji">（　＾ω＾）</span><span class="dlg-name">やる夫（初学者）</span></div><div class="dlg-bubble">「おおお！ <code>0.50 V</code>（実動作点＝<code>0.42 VDDQ</code>）と <code>0.50 VDDQ</code>（<code>0.60 V</code>）の区別に、バイナリ DAC の <code>31→32</code> 段差まで……マジで現場の回路レビュー聞いてるみたいだお！！」</div></div>
 <hr class="section-divider"><nav class="pager" aria-label="章ナビゲーション"><a class="pager-card pager-prev" href="ch04.html"><span class="pager-dir">← 前のページ</span><span class="pager-title">第4章：DDR3 の回路設計（2007〜）</span></a><a class="pager-card pager-home" href="index.html">📚 表紙・目次</a><a class="pager-card pager-next" href="ch06.html"><span class="pager-dir">次のページ →</span><span class="pager-title">第6章：DDR4 PHY トランジスタ設計（前編：TX / RX）</span></a></nav>
     </main>
   </div>
@@ -450,21 +416,6 @@
       root.setAttribute('data-theme', next);
       localStorage.setItem('ddr-theme', next);
       themeBtn.textContent = next === 'dark' ? '☀️' : '🌙';
-    });
-
-    // Icon Style toggle (pixel [default, Yaruo-DSP tribute] -> illust -> aa)
-    const iconModes = ['pixel', 'illust', 'aa'];
-    const iconLabels = { pixel: '👾 ドット', illust: '🎨 イラスト', aa: '📝 AAのみ' };
-    const iconBtn = document.getElementById('icon-toggle');
-    let curIcon = localStorage.getItem('ddr-icon-style') || 'pixel';
-    if (!iconModes.includes(curIcon)) curIcon = 'pixel';
-    root.setAttribute('data-icon-style', curIcon);
-    iconBtn.textContent = iconLabels[curIcon];
-    iconBtn.addEventListener('click', () => {
-      curIcon = iconModes[(iconModes.indexOf(curIcon) + 1) % iconModes.length];
-      root.setAttribute('data-icon-style', curIcon);
-      localStorage.setItem('ddr-icon-style', curIcon);
-      iconBtn.textContent = iconLabels[curIcon];
     });
 
     // Mobile TOC toggle

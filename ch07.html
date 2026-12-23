@@ -1,10 +1,9 @@
 <!DOCTYPE html>
-<html lang="ja" data-theme="light" data-icon-style="pixel">
+<html lang="ja" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>第7章：DDR4 PHY トランジスタ設計（後編：CLK / DQS） | やる夫で学ぶ高速メモリ I/O</title>
-  <link rel="icon" type="image/png" href="images/icon_yaruo_px.png">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
   <style>
     :root {
@@ -82,11 +81,6 @@
       font-weight: 800; font-size: 14.5px; color: var(--text);
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-    .brand-icon {
-      width: 28px; height: 28px; flex-shrink: 0; object-fit: contain;
-    }
-    .brand-icon.icon-px { image-rendering: pixelated; }
-    .brand-icon.icon-il { border-radius: 50%; border: 1.5px solid var(--yaruo-border); }
     .edition-pill {
       font-size: 10.5px; font-weight: 700; padding: 2.5px 8px; border-radius: 999px;
       background: #dcfce7; color: #166534; border: 1px solid #86efac;
@@ -105,13 +99,6 @@
     }
     .btn-primary:hover { opacity: 0.92; color: #fff; }
     #menu-toggle { display: none; }
-
-    /* Icon Mode Visibility Rules (pixel / illust / aa) */
-    [data-icon-style="pixel"] .icon-il { display: none !important; }
-    [data-icon-style="illust"] .icon-px { display: none !important; }
-    [data-icon-style="aa"] .dlg-icon,
-    [data-icon-style="aa"] .brand-icon,
-    [data-icon-style="aa"] .cast-icon { display: none !important; }
 
     .layout {
       max-width: 1380px; margin: 0 auto;
@@ -189,15 +176,12 @@
       gap: 14px; margin: 20px 0 24px;
     }
     .cast-card {
-      display: flex; align-items: center; gap: 14px; padding: 14px 16px;
+      padding: 14px 16px;
       border-radius: 12px; border: 1px solid var(--border);
     }
     .cast-card.yaruo { background: var(--yaruo-bg); border-color: var(--yaruo-border); }
     .cast-card.yaranaio { background: var(--yaranaio-bg); border-color: var(--yaranaio-border); }
-    .cast-icon { width: 52px; height: 52px; flex-shrink: 0; object-fit: contain; }
-    .cast-icon.icon-px { image-rendering: pixelated; }
-    .cast-icon.icon-il { border-radius: 50%; border: 2px solid var(--border); }
-    .cast-title { font-weight: 800; font-size: 14px; margin-bottom: 3px; }
+    .cast-title { font-weight: 800; font-size: 14px; margin-bottom: 4px; }
     .cast-desc { font-size: 12.8px; color: var(--text-muted); line-height: 1.5; }
 
     .hero-actions {
@@ -245,28 +229,15 @@
 
     /* Speech Cards: やる夫 & やらない夫 */
     .dialogue {
-      display: flex; align-items: flex-start; gap: 14px;
-      margin: 18px 0; border-radius: 14px; padding: 14px 18px;
+      margin: 18px 0; border-radius: 12px; padding: 14px 18px;
       border-left: 4px solid; box-shadow: 0 2px 10px rgba(0,0,0,0.035);
     }
     .dialogue-yaruo { background: var(--yaruo-bg); border-color: var(--yaruo-border); }
     .dialogue-yaranaio { background: var(--yaranaio-bg); border-color: var(--yaranaio-border); }
-    .dlg-icon { flex-shrink: 0; margin-top: 2px; }
-    .dlg-icon.icon-px {
-      width: 44px; height: 44px; image-rendering: pixelated; object-fit: contain;
-      background: transparent;
-    }
-    .dlg-icon.icon-il {
-      width: 54px; height: 54px; border-radius: 50%; object-fit: cover; background: #fff;
-      border: 2.5px solid var(--border); box-shadow: 0 2px 6px rgba(15,23,42,0.10);
-    }
-    .dialogue-yaruo .dlg-icon.icon-il { border-color: var(--yaruo-border); }
-    .dialogue-yaranaio .dlg-icon.icon-il { border-color: var(--yaranaio-border); }
-    .dlg-main { min-width: 0; flex: 1; }
-    .dlg-avatar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 5px; }
+    .dlg-avatar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
     .dlg-kaomoji {
       font-family: "MS PGothic", "ＭＳ Ｐゴシック", ui-monospace, Menlo, Consolas, monospace;
-      font-weight: 700; font-size: 12.5px; padding: 1.5px 7px;
+      font-weight: 700; font-size: 13px; padding: 1.5px 8px;
       border-radius: 6px; background: var(--surface); border: 1px solid var(--border);
     }
     .dlg-name { font-size: 12.5px; font-weight: 800; }
@@ -373,9 +344,7 @@
       }
       .sidebar.open { display: block; }
       .edition-pill, .hide-sm { display: none !important; }
-      .dialogue { gap: 10px; padding: 12px 13px; }
-      .dlg-icon.icon-px { width: 36px; height: 36px; }
-      .dlg-icon.icon-il { width: 42px; height: 42px; }
+      .dialogue { padding: 12px 14px; }
       .pager { grid-template-columns: 1fr; }
       .pager-next { text-align: left; }
     }
@@ -387,15 +356,12 @@
     <div class="topbar-left">
       <button id="menu-toggle" class="btn">☰ 目次</button>
       <a class="brand-link" href="index.html">
-        <img class="brand-icon icon-px" src="images/icon_yaruo_px.png" alt="やる夫" width="28" height="28">
-        <img class="brand-icon icon-il" src="images/avatar_yaruo.png" alt="やる夫" width="28" height="28">
         <span class="brand">やる夫で学ぶ高速メモリ I/O【全10章】</span>
       </a>
       <span class="edition-pill">OPEN EDITION</span>
     </div>
     <div class="topbar-actions">
       <a class="btn hide-sm" href="all.html">📄 全章表示</a>
-      <button id="icon-toggle" class="btn" title="アイコン表示切替（ドット絵 / イラスト / AAのみ）">👾 ドット</button>
       <a class="btn hide-sm" href="ddr_memory_io_textbook.md" download>MD</a>
       <button id="theme-toggle" class="btn" title="ダーク／ライト切替">🌙</button>
     </div>
@@ -422,8 +388,8 @@
     <main class="content">
       <div class="breadcrumb"><a href="index.html">表紙・目次</a> <span>/</span> <span>第 7 章</span></div><h2 id="sec-1" class="chapter-h2">第7章：DDR4 PHY トランジスタ設計（後編：CLK / DQS）</h2>
 <p class="chapter-tagline">── <code>Ring PLL</code> のジッタジレンマ・<code>64-Step CML PI</code> の高調波・鏡面レイアウト・グリッチフリー <code>DQS Gate</code> ──</p>
-<div class="dialogue dialogue-yaruo"><img class="dlg-icon icon-px" src="images/icon_yaruo_px.png" alt="やる夫" width="44" height="44" loading="lazy"><img class="dlg-icon icon-il" src="images/avatar_yaruo.png" alt="やる夫" width="54" height="54" loading="lazy"><div class="dlg-main"><div class="dlg-avatar"><span class="dlg-kaomoji">（　＾ω＾）</span><span class="dlg-name">やる夫（初学者）</span></div><div class="dlg-bubble">「次はクロッキングだお！ よく DDR PHY では <strong>Ring PLL</strong> を使うって聞くけど、無線（RF）みたいにコイルの LC-VCO を使わないのはなんでだお？ あと <strong>CML PI</strong> と <strong>DQS Gate</strong> の中身も詳しく教えてくれお！」</div></div></div>
-<div class="dialogue dialogue-yaranaio"><img class="dlg-icon icon-px" src="images/icon_yaranaio_px.png" alt="やらない夫（高速 I/O 回路屋）" width="44" height="44" loading="lazy"><img class="dlg-icon icon-il" src="images/avatar_yaranaio.png" alt="やらない夫（高速 I/O 回路屋）" width="54" height="54" loading="lazy"><div class="dlg-main"><div class="dlg-avatar"><span class="dlg-kaomoji">（　´_ゝ`）</span><span class="dlg-name">やらない夫（高速 I/O 回路屋）</span></div><div class="dlg-bubble">「よし、クロッキングの <strong>3 大心臓部</strong> を一気に解剖しよう！」</div></div></div>
+<div class="dialogue dialogue-yaruo"><div class="dlg-avatar"><span class="dlg-kaomoji">（　＾ω＾）</span><span class="dlg-name">やる夫（初学者）</span></div><div class="dlg-bubble">「次はクロッキングだお！ よく DDR PHY では <strong>Ring PLL</strong> を使うって聞くけど、無線（RF）みたいにコイルの LC-VCO を使わないのはなんでだお？ あと <strong>CML PI</strong> と <strong>DQS Gate</strong> の中身も詳しく教えてくれお！」</div></div>
+<div class="dialogue dialogue-yaranaio"><div class="dlg-avatar"><span class="dlg-kaomoji">（　´_ゝ`）</span><span class="dlg-name">やらない夫（高速 I/O 回路屋）</span></div><div class="dlg-bubble">「よし、クロッキングの <strong>3 大心臓部</strong> を一気に解剖しよう！」</div></div>
 <h3 class="chapter-h3">7.1 <code>Ring PLL</code>：なぜ「Gardner 限界」ギリギリまで帯域を広げたいのか？</h3>
 <ul class="md-list"><li><strong>LC-VCO</strong> は雑音が低いがスパイラルインダクタが巨大（<code>150×150 µm</code> 超）。DDR4-2400/3200（<code>UI = 312–416 ps</code>）では、面積 1/10 の <strong>4 段差動 Ring-VCO</strong> を使うのが定石だ。</li><li>ただし Ring-VCO は <span class="math-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi mathvariant="normal">/</mi><msup><mi>f</mi><mn>3</mn></msup></mrow><annotation encoding="application/x-tex">1/f^3</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord">1/</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.10764em;">f</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">3</span></span></span></span></span></span></span></span></span></span></span></span> 低周波位相雑音が大きい！ 幸い PLL ループは <strong>VCO 雑音に対してハイパスフィルタ</strong> として働くので、<strong>ループ帯域 <span class="math-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mtext>UGF</mtext></msub><mo>≈</mo><mfrac><mrow><msub><mi>I</mi><mrow><mi>c</mi><mi>p</mi></mrow></msub><msub><mi>K</mi><mtext>VCO</mtext></msub><msub><mi>R</mi><mi>z</mi></msub></mrow><mrow><mn>2</mn><mi>π</mi><mi>N</mi></mrow></mfrac></mrow><annotation encoding="application/x-tex">f_{\text{UGF}} \approx \frac{I_{cp} K_{\text{VCO}} R_z}{2\pi N}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.10764em;">f</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.1076em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">UGF</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.3307em;vertical-align:-0.345em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.9857em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">2</span><span class="mord mathnormal mtight" style="margin-right:0.03588em;">π</span><span class="mord mathnormal mtight" style="margin-right:0.10903em;">N</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.5073em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.07847em;">I</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1645em;"><span style="top:-2.357em;margin-left:-0.0785em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">c</span><span class="mord mathnormal mtight">p</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2819em;"><span></span></span></span></span></span></span><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.07153em;">K</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3448em;"><span style="top:-2.3567em;margin-left:-0.0715em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">VCO</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1433em;"><span></span></span></span></span></span></span><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.00773em;">R</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1645em;"><span style="top:-2.357em;margin-left:-0.0077em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mathnormal mtight" style="margin-right:0.04398em;">z</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.143em;"><span></span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span> をなるべく広く取って VCO 雑音をバッサリ削りたい</strong>（図 7-1c）。</li><li><strong>だが広げすぎると破滅する！</strong> チャージポンプ PLL は基準クロック <span class="math-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mtext>ref</mtext></msub></mrow><annotation encoding="application/x-tex">f_{\text{ref}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.10764em;">f</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.1076em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">ref</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span> ごとに離散サンプリングするため、<strong>Gardner の設計指針（F. M. Gardner, <em>IEEE TCOM</em>, 1980）である <span class="math-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mtext>UGF</mtext></msub><mo>≤</mo><msub><mi>f</mi><mtext>ref</mtext></msub><mi mathvariant="normal">/</mi><mn>10</mn></mrow><annotation encoding="application/x-tex">f_{\text{UGF}} \le f_{\text{ref}}/10</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.10764em;">f</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.1076em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">UGF</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.10764em;">f</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.1076em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">ref</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord">/10</span></span></span></span></span></strong> を大きく超えて（減衰比次第で <span class="math-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∼</mo><msub><mi>f</mi><mtext>ref</mtext></msub><mi mathvariant="normal">/</mi><mn>5</mn><mtext>–</mtext><msub><mi>f</mi><mtext>ref</mtext></msub><mi mathvariant="normal">/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">\sim f_{\text{ref}}/5\text{--}f_{\text{ref}}/4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.3669em;"></span><span class="mrel">∼</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.10764em;">f</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.1076em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">ref</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord">/5</span><span class="mord text"><span class="mord">–</span></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.10764em;">f</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.1076em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">ref</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord">/4</span></span></span></span></span> 付近へ）突っ込むと、離散時間位相遅れで <code>Vctrl</code> が激しくリミットサイクル発振する！</li><li>実設計では <span class="math-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mtext>UGF</mtext></msub><mo>≈</mo><msub><mi>f</mi><mtext>ref</mtext></msub><mi mathvariant="normal">/</mi><mn>15</mn><mtext>–</mtext><mn>20</mn></mrow><annotation encoding="application/x-tex">f_{\text{UGF}} \approx f_{\text{ref}} / 15\text{--}20</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.10764em;">f</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.1076em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">UGF</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.10764em;">f</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.1076em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">ref</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord">/15</span><span class="mord text"><span class="mord">–</span></span><span class="mord">20</span></span></span></span></span> 付近に置くことで、安定性と低ランダムジッタ（<code>2–4 ps_rms</code>＝<code>~1% UI</code>）を両立させるんだ！</li></ul>
 <h3 class="chapter-h3">7.2 <code>64-Step CML Phase Interpolator (PI)</code>：図 7-1(b) の「INL 波打ち」の物理正体！</h3>
@@ -443,10 +409,10 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <div class="callout callout-tip"><div class="callout-badge">HISTORY / 小話</div><p class="md-p"><strong>📜 歴史小話：Gardner（1980）の金言と、Mark Horowitz 研究室が生んだ Phase Interpolator（1997）</strong></p>
 <ul class="md-list"><li>PLL 帯域の上限 <span class="math-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mtext>UGF</mtext></msub><mo>≤</mo><msub><mi>f</mi><mtext>ref</mtext></msub><mi mathvariant="normal">/</mi><mn>10</mn></mrow><annotation encoding="application/x-tex">f_{\text{UGF}} \le f_{\text{ref}}/10</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.10764em;">f</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.1076em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">UGF</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.10764em;">f</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.1076em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">ref</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord">/10</span></span></span></span></span> は、<strong>Floyd M. Gardner</strong> が 1980 年の単著論文（<em>IEEE TCOM</em>）で導いた離散時間安定条件がいまも 45 年以上現役だ。</li><li>そして本章の主役である <strong>デジタル制御 Phase Interpolator（位相補間器）</strong> は、スタンフォード大学の <strong>Stefanos Sidiropoulos</strong> と <strong>Mark Horowitz</strong> が 1997 年 <em>IEEE JSSC</em> で発表した名論文 <strong><em>&quot;A Semidigital Dual Delay-Locked Loop&quot;</strong></em> がまさに原典である。アナログの低ジッタな粗位相（コア DLL）と、デジタル重み付けで継ぎ目なく <span class="math-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>36</mn><msup><mn>0</mn><mo>∘</mo></msup></mrow><annotation encoding="application/x-tex">360^\circ</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6741em;"></span><span class="mord">36</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6741em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">∘</span></span></span></span></span></span></span></span></span></span></span></span> を無限回転させる周辺 Phase Interpolator を組み合わせたこの構造が、いま世界中の DDR PHY と SerDes の心臓部で動いている！</li></ul></div>
 <h3 class="chapter-h3">7.3 恐怖の「グリッチフリー <code>DQS Gate</code>」と Read Preamble（<code>tRPRE</code>）捕捉！</h3>
-<div class="dialogue dialogue-yaruo"><img class="dlg-icon icon-px" src="images/icon_yaruo_shock_px.png" alt="やる夫（驚き）" width="44" height="44" loading="lazy"><img class="dlg-icon icon-il" src="images/avatar_yaruo_shock.png" alt="やる夫（驚き）" width="54" height="54" loading="lazy"><div class="dlg-main"><div class="dlg-avatar"><span class="dlg-kaomoji">（；＾ω＾）</span><span class="dlg-name">やる夫（初学者）</span></div><div class="dlg-bubble">「ちょっと待ってやらない夫！ Read のとき、DRAM からの <code>DQS_t/c</code> は普段 <strong>Hi-Z（宙ぶらりん）</strong> でノイズだらけなんだよね？ じゃあ普通の <code>AND</code> ゲートで『Read 中だけ通す』ってやればいいんじゃないの？」</div></div></div>
-<div class="dialogue dialogue-yaranaio"><img class="dlg-icon icon-px" src="images/icon_yaranaio_px.png" alt="やらない夫（高速 I/O 回路屋）" width="44" height="44" loading="lazy"><img class="dlg-icon icon-il" src="images/avatar_yaranaio.png" alt="やらない夫（高速 I/O 回路屋）" width="54" height="54" loading="lazy"><div class="dlg-main"><div class="dlg-avatar"><span class="dlg-kaomoji">（　´_ゝ`）</span><span class="dlg-name">やらない夫（高速 I/O 回路屋）</span></div><div class="dlg-bubble">「<strong>それをやったら一発でチップが死ぬ！！</strong> 普通の <code>AND</code> ゲートだと、<code>gate_win</code> が立ち上がる瞬間に万が一 <code>DQS</code> が HIGH だったり、あるいは Hi-Z のリンギングがギリギリ引っ掛かった瞬間、<strong>極細の偽パルス（Runt Glitch）が 1 個だけ飛び出す</strong>。Read FIFO は <code>DQS</code> エッジを数えて動くから、偽パルスが 1 個入っただけで <strong>その瞬間から全データが永遠に 1 ビットずれてシステムがクラッシュする</strong> んだ！<br>そこで第 1 章の <strong>図 1-3(b)</strong> を見ろ！ これが実機 DDR4 PHY の <strong>負エッジラッチ・グリッチフリー DQS Gate</strong> だ！」</div></div></div>
+<div class="dialogue dialogue-yaruo"><div class="dlg-avatar"><span class="dlg-kaomoji">（；＾ω＾）</span><span class="dlg-name">やる夫（初学者）</span></div><div class="dlg-bubble">「ちょっと待ってやらない夫！ Read のとき、DRAM からの <code>DQS_t/c</code> は普段 <strong>Hi-Z（宙ぶらりん）</strong> でノイズだらけなんだよね？ じゃあ普通の <code>AND</code> ゲートで『Read 中だけ通す』ってやればいいんじゃないの？」</div></div>
+<div class="dialogue dialogue-yaranaio"><div class="dlg-avatar"><span class="dlg-kaomoji">（　´_ゝ`）</span><span class="dlg-name">やらない夫（高速 I/O 回路屋）</span></div><div class="dlg-bubble">「<strong>それをやったら一発でチップが死ぬ！！</strong> 普通の <code>AND</code> ゲートだと、<code>gate_win</code> が立ち上がる瞬間に万が一 <code>DQS</code> が HIGH だったり、あるいは Hi-Z のリンギングがギリギリ引っ掛かった瞬間、<strong>極細の偽パルス（Runt Glitch）が 1 個だけ飛び出す</strong>。Read FIFO は <code>DQS</code> エッジを数えて動くから、偽パルスが 1 個入っただけで <strong>その瞬間から全データが永遠に 1 ビットずれてシステムがクラッシュする</strong> んだ！<br>そこで第 1 章の <strong>図 1-3(b)</strong> を見ろ！ これが実機 DDR4 PHY の <strong>負エッジラッチ・グリッチフリー DQS Gate</strong> だ！」</div></div>
 <ul class="md-list"><li><strong>仕組み①（負レベル透過ラッチ <code>dlatch_c</code>）</strong>：<code>gate_sync</code> は <strong><code>dqs_raw == 0</code>（LOW）の間だけ</strong> <code>gate_win</code> を取り込み、<code>dqs_raw == 1</code> の間は絶対変化しない → <strong>物理的に DQS パルスを途中でチョン切ってヒゲを出さない！</strong></li><li><strong>仕組み②（DQS Gate Training）</strong>：起動時に MPR Read を発行しながら、粗調（<code>0.25 tCK</code>）→ 微調（<code>1/64 tCK</code>）で <strong>第 1 立ち上がりエッジの位置を突き止め、そこから <code>-0.50 tCK</code> 戻して <code>1 tCK</code> Read Preamble LOW のド真ん中にゲート開放を固定</strong> する！</li><li><strong>仕組み③（<code>90°</code> シフタ＋動作中 VT ドリフト追従）</strong>：通過した 4 発のクリーンな BL8 <code>DQS</code> パルスを <code>90°</code>（<code>+0.25 tCK</code>）遅らせて StrongARM を駆動しつつ、シャドウ早遅モニタで温度ドリフト（<code>±60 ps</code>）を動作中に自動追従するんだ！（※実 DRAM 通信では必ずこの <code>DQS Gate</code>＋非同期 Read Capture FIFO を挟んで Core クロックへ乗り換える！）</li></ul>
-<div class="dialogue dialogue-yaruo"><img class="dlg-icon icon-px" src="images/icon_yaruo_px.png" alt="やる夫" width="44" height="44" loading="lazy"><img class="dlg-icon icon-il" src="images/avatar_yaruo.png" alt="やる夫" width="54" height="54" loading="lazy"><div class="dlg-main"><div class="dlg-avatar"><span class="dlg-kaomoji">（　＾ω＾）</span><span class="dlg-name">やる夫（初学者）</span></div><div class="dlg-bubble">「うおおお！！ 図 1-3(b) の上の波形、赤色の <code>±250 mV</code> Hi-Z リンギングが完全に消えて、<code>dqs_gated</code> にピッカピカの 4 パルスだけ残ってる！！ これが実 DRAM と通信するための生命線なんだおね！！」</div></div></div>
+<div class="dialogue dialogue-yaruo"><div class="dlg-avatar"><span class="dlg-kaomoji">（　＾ω＾）</span><span class="dlg-name">やる夫（初学者）</span></div><div class="dlg-bubble">「うおおお！！ 図 1-3(b) の上の波形、赤色の <code>±250 mV</code> Hi-Z リンギングが完全に消えて、<code>dqs_gated</code> にピッカピカの 4 パルスだけ残ってる！！ これが実 DRAM と通信するための生命線なんだおね！！」</div></div>
 <hr class="section-divider"><nav class="pager" aria-label="章ナビゲーション"><a class="pager-card pager-prev" href="ch06.html"><span class="pager-dir">← 前のページ</span><span class="pager-title">第6章：DDR4 PHY トランジスタ設計（前編：TX / RX）</span></a><a class="pager-card pager-home" href="index.html">📚 表紙・目次</a><a class="pager-card pager-next" href="ch08.html"><span class="pager-dir">次のページ →</span><span class="pager-title">第8章：回路屋のサインオフ流儀とコントローラ協調（DFI 4.0）</span></a></nav>
     </main>
   </div>
@@ -468,21 +434,6 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
       root.setAttribute('data-theme', next);
       localStorage.setItem('ddr-theme', next);
       themeBtn.textContent = next === 'dark' ? '☀️' : '🌙';
-    });
-
-    // Icon Style toggle (pixel [default, Yaruo-DSP tribute] -> illust -> aa)
-    const iconModes = ['pixel', 'illust', 'aa'];
-    const iconLabels = { pixel: '👾 ドット', illust: '🎨 イラスト', aa: '📝 AAのみ' };
-    const iconBtn = document.getElementById('icon-toggle');
-    let curIcon = localStorage.getItem('ddr-icon-style') || 'pixel';
-    if (!iconModes.includes(curIcon)) curIcon = 'pixel';
-    root.setAttribute('data-icon-style', curIcon);
-    iconBtn.textContent = iconLabels[curIcon];
-    iconBtn.addEventListener('click', () => {
-      curIcon = iconModes[(iconModes.indexOf(curIcon) + 1) % iconModes.length];
-      root.setAttribute('data-icon-style', curIcon);
-      localStorage.setItem('ddr-icon-style', curIcon);
-      iconBtn.textContent = iconLabels[curIcon];
     });
 
     // Mobile TOC toggle

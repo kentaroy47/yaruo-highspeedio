@@ -1,10 +1,9 @@
 <!DOCTYPE html>
-<html lang="ja" data-theme="light" data-icon-style="pixel">
+<html lang="ja" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>第4章：DDR3 の回路設計（2007〜） | やる夫で学ぶ高速メモリ I/O</title>
-  <link rel="icon" type="image/png" href="images/icon_yaruo_px.png">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
   <style>
     :root {
@@ -82,11 +81,6 @@
       font-weight: 800; font-size: 14.5px; color: var(--text);
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-    .brand-icon {
-      width: 28px; height: 28px; flex-shrink: 0; object-fit: contain;
-    }
-    .brand-icon.icon-px { image-rendering: pixelated; }
-    .brand-icon.icon-il { border-radius: 50%; border: 1.5px solid var(--yaruo-border); }
     .edition-pill {
       font-size: 10.5px; font-weight: 700; padding: 2.5px 8px; border-radius: 999px;
       background: #dcfce7; color: #166534; border: 1px solid #86efac;
@@ -105,13 +99,6 @@
     }
     .btn-primary:hover { opacity: 0.92; color: #fff; }
     #menu-toggle { display: none; }
-
-    /* Icon Mode Visibility Rules (pixel / illust / aa) */
-    [data-icon-style="pixel"] .icon-il { display: none !important; }
-    [data-icon-style="illust"] .icon-px { display: none !important; }
-    [data-icon-style="aa"] .dlg-icon,
-    [data-icon-style="aa"] .brand-icon,
-    [data-icon-style="aa"] .cast-icon { display: none !important; }
 
     .layout {
       max-width: 1380px; margin: 0 auto;
@@ -189,15 +176,12 @@
       gap: 14px; margin: 20px 0 24px;
     }
     .cast-card {
-      display: flex; align-items: center; gap: 14px; padding: 14px 16px;
+      padding: 14px 16px;
       border-radius: 12px; border: 1px solid var(--border);
     }
     .cast-card.yaruo { background: var(--yaruo-bg); border-color: var(--yaruo-border); }
     .cast-card.yaranaio { background: var(--yaranaio-bg); border-color: var(--yaranaio-border); }
-    .cast-icon { width: 52px; height: 52px; flex-shrink: 0; object-fit: contain; }
-    .cast-icon.icon-px { image-rendering: pixelated; }
-    .cast-icon.icon-il { border-radius: 50%; border: 2px solid var(--border); }
-    .cast-title { font-weight: 800; font-size: 14px; margin-bottom: 3px; }
+    .cast-title { font-weight: 800; font-size: 14px; margin-bottom: 4px; }
     .cast-desc { font-size: 12.8px; color: var(--text-muted); line-height: 1.5; }
 
     .hero-actions {
@@ -245,28 +229,15 @@
 
     /* Speech Cards: やる夫 & やらない夫 */
     .dialogue {
-      display: flex; align-items: flex-start; gap: 14px;
-      margin: 18px 0; border-radius: 14px; padding: 14px 18px;
+      margin: 18px 0; border-radius: 12px; padding: 14px 18px;
       border-left: 4px solid; box-shadow: 0 2px 10px rgba(0,0,0,0.035);
     }
     .dialogue-yaruo { background: var(--yaruo-bg); border-color: var(--yaruo-border); }
     .dialogue-yaranaio { background: var(--yaranaio-bg); border-color: var(--yaranaio-border); }
-    .dlg-icon { flex-shrink: 0; margin-top: 2px; }
-    .dlg-icon.icon-px {
-      width: 44px; height: 44px; image-rendering: pixelated; object-fit: contain;
-      background: transparent;
-    }
-    .dlg-icon.icon-il {
-      width: 54px; height: 54px; border-radius: 50%; object-fit: cover; background: #fff;
-      border: 2.5px solid var(--border); box-shadow: 0 2px 6px rgba(15,23,42,0.10);
-    }
-    .dialogue-yaruo .dlg-icon.icon-il { border-color: var(--yaruo-border); }
-    .dialogue-yaranaio .dlg-icon.icon-il { border-color: var(--yaranaio-border); }
-    .dlg-main { min-width: 0; flex: 1; }
-    .dlg-avatar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 5px; }
+    .dlg-avatar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
     .dlg-kaomoji {
       font-family: "MS PGothic", "ＭＳ Ｐゴシック", ui-monospace, Menlo, Consolas, monospace;
-      font-weight: 700; font-size: 12.5px; padding: 1.5px 7px;
+      font-weight: 700; font-size: 13px; padding: 1.5px 8px;
       border-radius: 6px; background: var(--surface); border: 1px solid var(--border);
     }
     .dlg-name { font-size: 12.5px; font-weight: 800; }
@@ -373,9 +344,7 @@
       }
       .sidebar.open { display: block; }
       .edition-pill, .hide-sm { display: none !important; }
-      .dialogue { gap: 10px; padding: 12px 13px; }
-      .dlg-icon.icon-px { width: 36px; height: 36px; }
-      .dlg-icon.icon-il { width: 42px; height: 42px; }
+      .dialogue { padding: 12px 14px; }
       .pager { grid-template-columns: 1fr; }
       .pager-next { text-align: left; }
     }
@@ -387,15 +356,12 @@
     <div class="topbar-left">
       <button id="menu-toggle" class="btn">☰ 目次</button>
       <a class="brand-link" href="index.html">
-        <img class="brand-icon icon-px" src="images/icon_yaruo_px.png" alt="やる夫" width="28" height="28">
-        <img class="brand-icon icon-il" src="images/avatar_yaruo.png" alt="やる夫" width="28" height="28">
         <span class="brand">やる夫で学ぶ高速メモリ I/O【全10章】</span>
       </a>
       <span class="edition-pill">OPEN EDITION</span>
     </div>
     <div class="topbar-actions">
       <a class="btn hide-sm" href="all.html">📄 全章表示</a>
-      <button id="icon-toggle" class="btn" title="アイコン表示切替（ドット絵 / イラスト / AAのみ）">👾 ドット</button>
       <a class="btn hide-sm" href="ddr_memory_io_textbook.md" download>MD</a>
       <button id="theme-toggle" class="btn" title="ダーク／ライト切替">🌙</button>
     </div>
@@ -422,15 +388,15 @@
     <main class="content">
       <div class="breadcrumb"><a href="index.html">表紙・目次</a> <span>/</span> <span>第 4 章</span></div><h2 id="sec-1" class="chapter-h2">第4章：DDR3 の回路設計（2007〜）</h2>
 <p class="chapter-tagline">── <code>T-Branch</code> vs <code>Fly-by</code>・<code>Write Leveling</code> 原理・<code>ZQ (240 Ω)</code> の <code>stb</code>・Pelgrom・EM ──</p>
-<div class="dialogue dialogue-yaruo"><img class="dlg-icon icon-px" src="images/icon_yaruo_px.png" alt="やる夫" width="44" height="44" loading="lazy"><img class="dlg-icon icon-il" src="images/avatar_yaruo.png" alt="やる夫" width="54" height="54" loading="lazy"><div class="dlg-main"><div class="dlg-avatar"><span class="dlg-kaomoji">（　＾ω＾）</span><span class="dlg-name">やる夫（初学者）</span></div><div class="dlg-bubble">「DQ 線は ODT で救えたけど、DDR3（<code>1.5 V</code>, <code>8n Prefetch</code>, <code>1600〜2133 MT/s</code>）では何が一番大変だったんだお？」</div></div></div>
-<div class="dialogue dialogue-yaranaio"><img class="dlg-icon icon-px" src="images/icon_yaranaio_px.png" alt="やらない夫（高速 I/O 回路屋）" width="44" height="44" loading="lazy"><img class="dlg-icon icon-il" src="images/avatar_yaranaio.png" alt="やらない夫（高速 I/O 回路屋）" width="54" height="54" loading="lazy"><div class="dlg-main"><div class="dlg-avatar"><span class="dlg-kaomoji">（　´_ゝ`）</span><span class="dlg-name">やらない夫（高速 I/O 回路屋）</span></div><div class="dlg-bubble">「<strong>コマンド・アドレス（<code>CA</code>）とクロック（<code>CK</code>）の配線</strong> だ！ 1 枚の DIMM には DRAM が 8〜9 個並んでいる。DDR2 までのトーナメント表みたいな <strong>T-Branch（等長分岐）</strong> は、分岐点ごとにインピーダンスが半分（<code>25 Ω</code>）に落ちて反射だらけになり、800 MHz 超えで死んだ。<br>そこで DDR3 から <strong>Fly-by（一筆書きトポロジ）</strong> に大転換したんだ！」</div></div></div>
+<div class="dialogue dialogue-yaruo"><div class="dlg-avatar"><span class="dlg-kaomoji">（　＾ω＾）</span><span class="dlg-name">やる夫（初学者）</span></div><div class="dlg-bubble">「DQ 線は ODT で救えたけど、DDR3（<code>1.5 V</code>, <code>8n Prefetch</code>, <code>1600〜2133 MT/s</code>）では何が一番大変だったんだお？」</div></div>
+<div class="dialogue dialogue-yaranaio"><div class="dlg-avatar"><span class="dlg-kaomoji">（　´_ゝ`）</span><span class="dlg-name">やらない夫（高速 I/O 回路屋）</span></div><div class="dlg-bubble">「<strong>コマンド・アドレス（<code>CA</code>）とクロック（<code>CK</code>）の配線</strong> だ！ 1 枚の DIMM には DRAM が 8〜9 個並んでいる。DDR2 までのトーナメント表みたいな <strong>T-Branch（等長分岐）</strong> は、分岐点ごとにインピーダンスが半分（<code>25 Ω</code>）に落ちて反射だらけになり、800 MHz 超えで死んだ。<br>そこで DDR3 から <strong>Fly-by（一筆書きトポロジ）</strong> に大転換したんだ！」</div></div>
 <pre class="diagram-pre"><code class="lang-text">  【DDR2 までの T-Branch（分岐反射地獄）】        【DDR3 からの Fly-by（一筆書き！反射激減！）】
               ┌──┬─ DRAM 0                        CPU ══►[DRAM 0]══►[DRAM 1]══► ... ══►[DRAM 7]══►[VTT終端]
        ┌──────┤  └─ DRAM 1                                  ▲          ▲                  ▲
   CPU ─┤      └──┬─ DRAM 2                          CK到着: 0.4ns      0.6ns              1.8ns ← ズレる!!
        └─────────┴─ DRAM 3                          DQ/DQS: 0.5ns      0.5ns              0.5ns ← 全員同じ!</code></pre>
-<div class="dialogue dialogue-yaruo"><img class="dlg-icon icon-px" src="images/icon_yaruo_shock_px.png" alt="やる夫（驚き）" width="44" height="44" loading="lazy"><img class="dlg-icon icon-il" src="images/avatar_yaruo_shock.png" alt="やる夫（驚き）" width="54" height="54" loading="lazy"><div class="dlg-main"><div class="dlg-avatar"><span class="dlg-kaomoji">（；＾ω＾）</span><span class="dlg-name">やる夫（初学者）</span></div><div class="dlg-bubble">「あーっ！！ 一筆書きにしたら反射は消えたけど、<strong>奥の DRAM 7 だけ <code>CK</code> の到着が <code>1.4 ns</code> も遅れる</strong> お！ Write の時に <code>DQS</code> と <code>CK</code> が揃わなくて死ぬじゃないかお！？」</div></div></div>
-<div class="dialogue dialogue-yaranaio"><img class="dlg-icon icon-px" src="images/icon_yaranaio_px.png" alt="やらない夫（高速 I/O 回路屋）" width="44" height="44" loading="lazy"><img class="dlg-icon icon-il" src="images/avatar_yaranaio.png" alt="やらない夫（高速 I/O 回路屋）" width="54" height="54" loading="lazy"><div class="dlg-main"><div class="dlg-avatar"><span class="dlg-kaomoji">（　´_ゝ`）</span><span class="dlg-name">やらない夫（高速 I/O 回路屋）</span></div><div class="dlg-bubble">「そこで発明されたのが <strong>Write Leveling（ライトレベリング）</strong> だ！</div></div></div>
+<div class="dialogue dialogue-yaruo"><div class="dlg-avatar"><span class="dlg-kaomoji">（；＾ω＾）</span><span class="dlg-name">やる夫（初学者）</span></div><div class="dlg-bubble">「あーっ！！ 一筆書きにしたら反射は消えたけど、<strong>奥の DRAM 7 だけ <code>CK</code> の到着が <code>1.4 ns</code> も遅れる</strong> お！ Write の時に <code>DQS</code> と <code>CK</code> が揃わなくて死ぬじゃないかお！？」</div></div>
+<div class="dialogue dialogue-yaranaio"><div class="dlg-avatar"><span class="dlg-kaomoji">（　´_ゝ`）</span><span class="dlg-name">やらない夫（高速 I/O 回路屋）</span></div><div class="dlg-bubble">「そこで発明されたのが <strong>Write Leveling（ライトレベリング）</strong> だ！</div></div>
 <ol class="md-list"><li>コントローラが DRAM の <code>MR1[7] = 1</code> をセットする。</li><li>PHY が Byte Lane ごとに、位相補間器（PI）で <strong><code>DQS</code> の発射位相を少しずつ遅らせながらパルスを撃つ</strong>。</li><li>DRAM は <strong>『<code>DQS</code> 立上りの瞬間に自分の足元の <code>CK_t</code> が <code>0</code> か <code>1</code> か』</strong> をサンプルして <code>DQ[0]</code> ピンで返送する！</li><li>PHY は <code>DQ[0]</code> が <strong><code>0 → 1</code> に反転した瞬間</strong> をロック！ これで DRAM 0 は小遅延、DRAM 7 は大遅延と自動でピタリ一致するんだ！</li></ol>
 <p class="md-p">そしてもう一つの DDR3 傑作が、外付け精密抵抗 <strong><code>R_ZQ = 240 Ω ±1%</code></strong> を定規にして PVT で 2 倍ブレるドライバ抵抗を校正する <strong>ZQ キャリブレーション</strong> だ（<code>240</code> は 2, 3, 4, 5, 6, 7(≈34.3) で割れる究極の約数！）。<br>ただし回路屋が ZQ 回路を実装すると、<strong>必ず 3 つの地雷</strong> を踏む：」</p>
 <ol class="md-list"><li><strong>地雷①：外部 ZQ パッド容量（<code>C_pad = 5〜20 pF + L_wb = 2.5 nH</code>）でのオペアンプ発振！</strong><ul><li>1:1 レギュレート PMOS ミラーの出力極 <span class="math-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><msub><mi>R</mi><mrow><mi>Z</mi><mi>Q</mi></mrow></msub><msub><mi>C</mi><mtext>pad</mtext></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">1/(R_{ZQ} C_{\text{pad}})</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0361em;vertical-align:-0.2861em;"></span><span class="mord">1/</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.00773em;">R</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0077em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">ZQ</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07153em;">C</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">pad</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span></span> が <code>33 MHz</code> まで下がり位相余裕が崩壊する → <strong>重めのミラー補償 <code>C_comp</code>＋RHP 零点打消し抵抗 <code>R_null</code></strong> を入れ、<strong>実サブサーキット内 <code>iprobe</code> の <code>stb</code> 解析</strong> で <code>C_pad = 20 pF</code> でも <strong><code>PM ≥ 70°</code></strong> を保証する！</li></ul></li><li><strong>地雷②：コンパレータのランダムオフセット（Pelgrom の法則 <span class="math-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><msub><mi>V</mi><mrow><mi>t</mi><mi>h</mi></mrow></msub></msub><mo>=</mo><msub><mi>A</mi><mrow><mi>v</mi><mi>t</mi></mrow></msub><mi mathvariant="normal">/</mi><msqrt><mrow><mi>W</mi><mi>L</mi></mrow></msqrt></mrow><annotation encoding="application/x-tex">\sigma_{V_{th}} = A_{vt}/\sqrt{WL}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6864em;vertical-align:-0.2559em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">σ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.22222em;">V</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3448em;"><span style="top:-2.3488em;margin-left:-0.2222em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">t</span><span class="mord mathnormal mtight">h</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1512em;"><span></span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2559em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.1767em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal">A</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.03588em;">v</span><span class="mord mathnormal mtight">t</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord">/</span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.9267em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord mathnormal" style="margin-right:0.13889em;">W</span><span class="mord mathnormal">L</span></span></span><span style="top:-2.8867em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewBox="0 0 400000 1080" preserveAspectRatio="xMinYMin slice"><path d="M95,702
@@ -445,9 +411,9 @@ H400000v40H845.2724
 s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
 c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
 M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1133em;"><span></span></span></span></span></span></span></span></span></span>）！</strong><ul><li>ZQ コンパレータは DC 比較で速度不要なので、最小 <code>L</code> を使わず <strong>大面積の厚膜差動ペア</strong> にして <span class="math-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><msub><mi>V</mi><mrow><mi>o</mi><mi>s</mi></mrow></msub></msub><mo>&lt;</mo><mn>2</mn><mtext> </mtext><mtext>mV</mtext></mrow><annotation encoding="application/x-tex">\sigma_{V_{os}} \lt 2\,\text{mV}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7892em;vertical-align:-0.2501em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">σ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.22222em;">V</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1645em;"><span style="top:-2.357em;margin-left:-0.2222em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">os</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.143em;"><span></span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2501em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord text"><span class="mord">mV</span></span></span></span></span></span> に叩き潰し、局所モンテカルロで <span class="math-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi>σ</mi></mrow><annotation encoding="application/x-tex">3\sigma</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3</span><span class="mord mathnormal" style="margin-right:0.03588em;">σ</span></span></span></span></span> 誤差を保証する！</li></ul></li><li><strong>地雷③：ポリ抵抗のエレクトロマイグレーション（EM）断線！</strong><ul><li><code>1.2 V</code> 連続 <code>&#x27;0&#x27;</code> 送信時、1 本の <code>240 Ω</code> レグには最大 <code>5.0 mA</code> の DC 電流が流れ続ける。抵抗幅が細すぎると金属／コンタクトのエレクトロマイグレーション（EM）寿命を破るため、<strong>十分な本数を並列接続（例：10 並列構成）</strong> して電流密度を安全領域へ落とすのが鉄則だ！</li></ul></li></ol>
-<div class="dialogue dialogue-yaranaio"><img class="dlg-icon icon-px" src="images/icon_yaranaio_px.png" alt="やらない夫（高速 I/O 回路屋）" width="44" height="44" loading="lazy"><img class="dlg-icon icon-il" src="images/avatar_yaranaio.png" alt="やらない夫（高速 I/O 回路屋）" width="54" height="54" loading="lazy"><div class="dlg-main"><div class="dlg-avatar"><span class="dlg-kaomoji">（　´_ゝ`）</span><span class="dlg-name">やらない夫（高速 I/O 回路屋）</span></div><div class="dlg-bubble">「その ZQ ループ位相余裕の崩壊→補償（<code>C_pad = 5–20 pF</code>）、7-PVT 6-bit ZQ 校正精度、2 分探索 SAR 収束、そして Write Leveling の 3 スキュー自動ロックをまとめた <strong>図 4-1</strong> を見てみろ！」</div></div></div>
+<div class="dialogue dialogue-yaranaio"><div class="dlg-avatar"><span class="dlg-kaomoji">（　´_ゝ`）</span><span class="dlg-name">やらない夫（高速 I/O 回路屋）</span></div><div class="dlg-bubble">「その ZQ ループ位相余裕の崩壊→補償（<code>C_pad = 5–20 pF</code>）、7-PVT 6-bit ZQ 校正精度、2 分探索 SAR 収束、そして Write Leveling の 3 スキュー自動ロックをまとめた <strong>図 4-1</strong> を見てみろ！」</div></div>
 <figure class="fig-card"><div class="fig-img-wrap" data-zoom-src="images/pub_zq_and_training_convergence.png"><img src="images/pub_zq_and_training_convergence.png" alt="ZQ Stability, 6-bit SAR Accuracy, and Write Leveling Convergence" loading="lazy"><span class="zoom-hint">クリックで拡大</span></div><figcaption>図 4-1【物理・挙動モデル解析】：(a) 外部パッド容量 <code>C_pad = 5–20 pF</code> に対する ZQ ミラーの位相余裕軌跡（未補償の赤点線は <code>PM ≈ 24°</code> で発振寸前だが、ミラー補償 <code>C_comp + R_null</code> で <code>PM &gt; 70°</code> を確保）、(b) 6-bit ZQ の 7-PVT 校正誤差（JEDEC <code>±10%</code> 規格内）、(c) 6-bit 2 分探索 SAR の 6 サイクル収束、(d) 3 つの Fly-by 基板スキュー（<code>40 / 120 / 210 ps</code>）に対する Write Leveling PI 自動ロック。</figcaption></figure>
-<div class="dialogue dialogue-yaruo"><img class="dlg-icon icon-px" src="images/icon_yaruo_px.png" alt="やる夫" width="44" height="44" loading="lazy"><img class="dlg-icon icon-il" src="images/avatar_yaruo.png" alt="やる夫" width="54" height="54" loading="lazy"><div class="dlg-main"><div class="dlg-avatar"><span class="dlg-kaomoji">（　＾ω＾）</span><span class="dlg-name">やる夫（初学者）</span></div><div class="dlg-bubble">「うおおお！！ 図 4-1(a) の赤点線が <code>C_pad = 20 pF</code> でガクッと落ちて、ミラー補償＋零点打消し抵抗でピタッと <code>70°</code> 以上に持ち上がってる！！ (c) の 2 分探索 SAR と (d) の Write Leveling も、回路屋が何を自動で追い込んでるか完全に見えたお！！」</div></div></div>
+<div class="dialogue dialogue-yaruo"><div class="dlg-avatar"><span class="dlg-kaomoji">（　＾ω＾）</span><span class="dlg-name">やる夫（初学者）</span></div><div class="dlg-bubble">「うおおお！！ 図 4-1(a) の赤点線が <code>C_pad = 20 pF</code> でガクッと落ちて、ミラー補償＋零点打消し抵抗でピタッと <code>70°</code> 以上に持ち上がってる！！ (c) の 2 分探索 SAR と (d) の Write Leveling も、回路屋が何を自動で追い込んでるか完全に見えたお！！」</div></div>
 <div class="callout callout-tip"><div class="callout-badge">HISTORY / 小話</div><p class="md-p"><strong>📜 歴史小話：基板の等長配線から「チップ内位相補正」へ ── Rambus XDR の FlexPhase</strong><br>「基板上の配線長ズレを 1 ミリ単位の蛇行配線で揃えるのではなく、<strong>チップ内のデジタル位相調整回路でピンごとに電子的に吸収する</strong>」という発想をいち早く商用メモリへ持ち込んだのが、Rambus が PlayStation 3 向け <strong>XDR DRAM</strong> で実装した <strong>FlexPhase</strong> 技術だ。この「物理スキューをトレーニング＋位相補間器で潰す」文化が、DDR3 の Write Leveling、さらに DDR4/DDR5 の Per-Bit Deskew へと受け継がれている。</p></div>
 <hr class="section-divider"><nav class="pager" aria-label="章ナビゲーション"><a class="pager-card pager-prev" href="ch03.html"><span class="pager-dir">← 前のページ</span><span class="pager-title">第3章：DDR2 の回路革命（2003〜）</span></a><a class="pager-card pager-home" href="index.html">📚 表紙・目次</a><a class="pager-card pager-next" href="ch05.html"><span class="pager-dir">次のページ →</span><span class="pager-title">第5章：DDR4 POD12 の回路屋視点（2014〜）</span></a></nav>
     </main>
@@ -470,21 +436,6 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
       root.setAttribute('data-theme', next);
       localStorage.setItem('ddr-theme', next);
       themeBtn.textContent = next === 'dark' ? '☀️' : '🌙';
-    });
-
-    // Icon Style toggle (pixel [default, Yaruo-DSP tribute] -> illust -> aa)
-    const iconModes = ['pixel', 'illust', 'aa'];
-    const iconLabels = { pixel: '👾 ドット', illust: '🎨 イラスト', aa: '📝 AAのみ' };
-    const iconBtn = document.getElementById('icon-toggle');
-    let curIcon = localStorage.getItem('ddr-icon-style') || 'pixel';
-    if (!iconModes.includes(curIcon)) curIcon = 'pixel';
-    root.setAttribute('data-icon-style', curIcon);
-    iconBtn.textContent = iconLabels[curIcon];
-    iconBtn.addEventListener('click', () => {
-      curIcon = iconModes[(iconModes.indexOf(curIcon) + 1) % iconModes.length];
-      root.setAttribute('data-icon-style', curIcon);
-      localStorage.setItem('ddr-icon-style', curIcon);
-      iconBtn.textContent = iconLabels[curIcon];
     });
 
     // Mobile TOC toggle

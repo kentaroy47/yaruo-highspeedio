@@ -267,22 +267,13 @@ def parse_markdown(md):
             out.append(f'<div class="table-wrap"><table><thead><tr>{th_html}</tr></thead><tbody>{"".join(tr_html)}</tbody></table></div>')
             continue
 
-        # Speaker Dialogue Block with dual icon layers (pixel default + vector illust + pure AA toggle!)
+        # Speaker Dialogue Block (pure text + classic kaomoji badge, zero image icons)
         m_spk = re.match(r'^`(.+)`\s*(やる夫|やらない夫)\s*$', stripped)
         if m_spk:
             kaomoji = m_spk.group(1)
             speaker = m_spk.group(2)
             role = "yaruo" if speaker == "やる夫" else "yaranaio"
             badge = "やる夫（初学者）" if role == "yaruo" else "やらない夫（高速 I/O 回路屋）"
-            if role == "yaruo":
-                is_shock = ("Σ" in kaomoji) or ("；" in kaomoji) or (";" in kaomoji)
-                px_src = "images/icon_yaruo_shock_px.png" if is_shock else "images/icon_yaruo_px.png"
-                il_src = "images/avatar_yaruo_shock.png" if is_shock else "images/avatar_yaruo.png"
-                alt = "やる夫（驚き）" if is_shock else "やる夫"
-            else:
-                px_src = "images/icon_yaranaio_px.png"
-                il_src = "images/avatar_yaranaio.png"
-                alt = "やらない夫（高速 I/O 回路屋）"
             i += 1
             body_lines = []
             while i < n and lines[i].strip() and not re.match(r'^(#{1,3}\s|```|!\[|\$\$|>|---|\||`.+`\s*(やる夫|やらない夫)\s*$|[-*]\s|\d+\.\s)', lines[i].strip()):
@@ -291,12 +282,8 @@ def parse_markdown(md):
             body_html = "<br>".join(format_inline(bl) for bl in body_lines)
             out.append(
                 f'<div class="dialogue dialogue-{role}">'
-                f'<img class="dlg-icon icon-px" src="{px_src}" alt="{alt}" width="44" height="44" loading="lazy">'
-                f'<img class="dlg-icon icon-il" src="{il_src}" alt="{alt}" width="54" height="54" loading="lazy">'
-                f'<div class="dlg-main">'
                 f'<div class="dlg-avatar"><span class="dlg-kaomoji">{html.escape(kaomoji)}</span><span class="dlg-name">{badge}</span></div>'
                 f'<div class="dlg-bubble">{body_html}</div>'
-                f'</div>'
                 f'</div>'
             )
             continue
@@ -439,11 +426,6 @@ SHARED_CSS = """
       font-weight: 800; font-size: 14.5px; color: var(--text);
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-    .brand-icon {
-      width: 28px; height: 28px; flex-shrink: 0; object-fit: contain;
-    }
-    .brand-icon.icon-px { image-rendering: pixelated; }
-    .brand-icon.icon-il { border-radius: 50%; border: 1.5px solid var(--yaruo-border); }
     .edition-pill {
       font-size: 10.5px; font-weight: 700; padding: 2.5px 8px; border-radius: 999px;
       background: #dcfce7; color: #166534; border: 1px solid #86efac;
@@ -462,13 +444,6 @@ SHARED_CSS = """
     }
     .btn-primary:hover { opacity: 0.92; color: #fff; }
     #menu-toggle { display: none; }
-
-    /* Icon Mode Visibility Rules (pixel / illust / aa) */
-    [data-icon-style="pixel"] .icon-il { display: none !important; }
-    [data-icon-style="illust"] .icon-px { display: none !important; }
-    [data-icon-style="aa"] .dlg-icon,
-    [data-icon-style="aa"] .brand-icon,
-    [data-icon-style="aa"] .cast-icon { display: none !important; }
 
     .layout {
       max-width: 1380px; margin: 0 auto;
@@ -546,15 +521,12 @@ SHARED_CSS = """
       gap: 14px; margin: 20px 0 24px;
     }
     .cast-card {
-      display: flex; align-items: center; gap: 14px; padding: 14px 16px;
+      padding: 14px 16px;
       border-radius: 12px; border: 1px solid var(--border);
     }
     .cast-card.yaruo { background: var(--yaruo-bg); border-color: var(--yaruo-border); }
     .cast-card.yaranaio { background: var(--yaranaio-bg); border-color: var(--yaranaio-border); }
-    .cast-icon { width: 52px; height: 52px; flex-shrink: 0; object-fit: contain; }
-    .cast-icon.icon-px { image-rendering: pixelated; }
-    .cast-icon.icon-il { border-radius: 50%; border: 2px solid var(--border); }
-    .cast-title { font-weight: 800; font-size: 14px; margin-bottom: 3px; }
+    .cast-title { font-weight: 800; font-size: 14px; margin-bottom: 4px; }
     .cast-desc { font-size: 12.8px; color: var(--text-muted); line-height: 1.5; }
 
     .hero-actions {
@@ -602,28 +574,15 @@ SHARED_CSS = """
 
     /* Speech Cards: やる夫 & やらない夫 */
     .dialogue {
-      display: flex; align-items: flex-start; gap: 14px;
-      margin: 18px 0; border-radius: 14px; padding: 14px 18px;
+      margin: 18px 0; border-radius: 12px; padding: 14px 18px;
       border-left: 4px solid; box-shadow: 0 2px 10px rgba(0,0,0,0.035);
     }
     .dialogue-yaruo { background: var(--yaruo-bg); border-color: var(--yaruo-border); }
     .dialogue-yaranaio { background: var(--yaranaio-bg); border-color: var(--yaranaio-border); }
-    .dlg-icon { flex-shrink: 0; margin-top: 2px; }
-    .dlg-icon.icon-px {
-      width: 44px; height: 44px; image-rendering: pixelated; object-fit: contain;
-      background: transparent;
-    }
-    .dlg-icon.icon-il {
-      width: 54px; height: 54px; border-radius: 50%; object-fit: cover; background: #fff;
-      border: 2.5px solid var(--border); box-shadow: 0 2px 6px rgba(15,23,42,0.10);
-    }
-    .dialogue-yaruo .dlg-icon.icon-il { border-color: var(--yaruo-border); }
-    .dialogue-yaranaio .dlg-icon.icon-il { border-color: var(--yaranaio-border); }
-    .dlg-main { min-width: 0; flex: 1; }
-    .dlg-avatar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 5px; }
+    .dlg-avatar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
     .dlg-kaomoji {
       font-family: "MS PGothic", "ＭＳ Ｐゴシック", ui-monospace, Menlo, Consolas, monospace;
-      font-weight: 700; font-size: 12.5px; padding: 1.5px 7px;
+      font-weight: 700; font-size: 13px; padding: 1.5px 8px;
       border-radius: 6px; background: var(--surface); border: 1px solid var(--border);
     }
     .dlg-name { font-size: 12.5px; font-weight: 800; }
@@ -730,9 +689,7 @@ SHARED_CSS = """
       }
       .sidebar.open { display: block; }
       .edition-pill, .hide-sm { display: none !important; }
-      .dialogue { gap: 10px; padding: 12px 13px; }
-      .dlg-icon.icon-px { width: 36px; height: 36px; }
-      .dlg-icon.icon-il { width: 42px; height: 42px; }
+      .dialogue { padding: 12px 14px; }
       .pager { grid-template-columns: 1fr; }
       .pager-next { text-align: left; }
     }
@@ -751,21 +708,6 @@ SHARED_JS = """
       root.setAttribute('data-theme', next);
       localStorage.setItem('ddr-theme', next);
       themeBtn.textContent = next === 'dark' ? '☀️' : '🌙';
-    });
-
-    // Icon Style toggle (pixel [default, Yaruo-DSP tribute] -> illust -> aa)
-    const iconModes = ['pixel', 'illust', 'aa'];
-    const iconLabels = { pixel: '👾 ドット', illust: '🎨 イラスト', aa: '📝 AAのみ' };
-    const iconBtn = document.getElementById('icon-toggle');
-    let curIcon = localStorage.getItem('ddr-icon-style') || 'pixel';
-    if (!iconModes.includes(curIcon)) curIcon = 'pixel';
-    root.setAttribute('data-icon-style', curIcon);
-    iconBtn.textContent = iconLabels[curIcon];
-    iconBtn.addEventListener('click', () => {
-      curIcon = iconModes[(iconModes.indexOf(curIcon) + 1) % iconModes.length];
-      root.setAttribute('data-icon-style', curIcon);
-      localStorage.setItem('ddr-icon-style', curIcon);
-      iconBtn.textContent = iconLabels[curIcon];
     });
 
     // Mobile TOC toggle
@@ -822,12 +764,11 @@ def build_shell(page_title, sidebar_html, main_html, active_file, include_mermai
     )
 
     return f"""<!DOCTYPE html>
-<html lang="ja" data-theme="light" data-icon-style="pixel">
+<html lang="ja" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{html.escape(page_title)} | やる夫で学ぶ高速メモリ I/O</title>
-  <link rel="icon" type="image/png" href="images/icon_yaruo_px.png">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
   <style>{SHARED_CSS}</style>
 </head>
@@ -837,15 +778,12 @@ def build_shell(page_title, sidebar_html, main_html, active_file, include_mermai
     <div class="topbar-left">
       <button id="menu-toggle" class="btn">☰ 目次</button>
       <a class="brand-link" href="index.html">
-        <img class="brand-icon icon-px" src="images/icon_yaruo_px.png" alt="やる夫" width="28" height="28">
-        <img class="brand-icon icon-il" src="images/avatar_yaruo.png" alt="やる夫" width="28" height="28">
         <span class="brand">やる夫で学ぶ高速メモリ I/O【全10章】</span>
       </a>
       <span class="edition-pill">OPEN EDITION</span>
     </div>
     <div class="topbar-actions">
       {all_btn}
-      <button id="icon-toggle" class="btn" title="アイコン表示切替（ドット絵 / イラスト / AAのみ）">👾 ドット</button>
       <a class="btn hide-sm" href="ddr_memory_io_textbook.md" download>MD</a>
       <button id="theme-toggle" class="btn" title="ダーク／ライト切替">🌙</button>
     </div>
@@ -950,20 +888,12 @@ def main():
     cast_html = """
     <div class="cast-grid">
       <div class="cast-card yaruo">
-        <img class="cast-icon icon-px" src="images/icon_yaruo_px.png" alt="やる夫" width="52" height="52">
-        <img class="cast-icon icon-il" src="images/avatar_yaruo.png" alt="やる夫" width="52" height="52">
-        <div>
-          <div class="cast-title">やる夫 <code>（　＾ω＾）</code>（初学者）</div>
-          <div class="cast-desc">デジタルの 0/1 と基本の Verilog しか知らない生徒役。読者の素朴な疑問を代弁して容赦なくツッコミを入れる。</div>
-        </div>
+        <div class="cast-title"><code>（　＾ω＾）</code> やる夫（初学者）</div>
+        <div class="cast-desc">デジタルの 0/1 と基本の Verilog しか知らない生徒役。読者の素朴な疑問を代弁して容赦なくツッコミを入れる。</div>
       </div>
       <div class="cast-card yaranaio">
-        <img class="cast-icon icon-px" src="images/icon_yaranaio_px.png" alt="やらない夫" width="52" height="52">
-        <img class="cast-icon icon-il" src="images/avatar_yaranaio.png" alt="やらない夫" width="52" height="52">
-        <div>
-          <div class="cast-title">やらない夫 <code>（　´_ゝ`）</code>（高速 I/O 回路屋）</div>
-          <div class="cast-desc">アナログ／ミックスドシグナルの現役解説役。波形・回路図・一次論文と歴史小話で物理の芯まで案内する。</div>
-        </div>
+        <div class="cast-title"><code>（　´_ゝ`）</code> やらない夫（高速 I/O 回路屋）</div>
+        <div class="cast-desc">アナログ／ミックスドシグナルの現役解説役。波形・回路図・一次論文と歴史小話で物理の芯まで案内する。</div>
       </div>
     </div>
     <div class="hero-actions">
