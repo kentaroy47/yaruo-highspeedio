@@ -283,6 +283,13 @@ def parse_markdown(md):
             speaker = m_spk.group(2)
             role = "yaruo" if speaker == "やる夫" else "yaranaio"
             badge = "やる夫（初学者）" if role == "yaruo" else "やらない夫（高速 I/O 回路屋）"
+            if role == "yaruo":
+                is_shock = ("Σ" in kaomoji) or ("；" in kaomoji) or (";" in kaomoji)
+                avatar_src = "images/avatar_yaruo_shock.png" if is_shock else "images/avatar_yaruo.png"
+                avatar_alt = "やる夫（驚き）" if is_shock else "やる夫"
+            else:
+                avatar_src = "images/avatar_yaranaio.png"
+                avatar_alt = "やらない夫（高速 I/O 回路屋）"
             i += 1
             body_lines = []
             while i < n and lines[i].strip() and not re.match(r'^(#{1,3}\s|```|!\[|\$\$|>|---|\||`.+`\s*(やる夫|やらない夫)\s*$|[-*]\s|\d+\.\s)', lines[i].strip()):
@@ -291,8 +298,11 @@ def parse_markdown(md):
             body_html = "<br>".join(format_inline(bl) for bl in body_lines)
             out.append(
                 f'<div class="dialogue dialogue-{role}">'
+                f'<img class="dlg-icon" src="{avatar_src}" alt="{avatar_alt}" width="54" height="54" loading="lazy">'
+                f'<div class="dlg-main">'
                 f'<div class="dlg-avatar"><span class="dlg-kaomoji">{html.escape(kaomoji)}</span><span class="dlg-name">{badge}</span></div>'
                 f'<div class="dlg-bubble">{body_html}</div>'
+                f'</div>'
                 f'</div>'
             )
             continue
@@ -362,6 +372,7 @@ def main():
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>やる夫で学ぶ高速メモリ I/O【全10章・回路屋チュートリアル】</title>
+  <link rel="icon" type="image/png" href="images/avatar_yaruo.png">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
   <style>
     :root {{
@@ -514,21 +525,35 @@ def main():
     a:hover {{ text-decoration: underline; }}
 
     .dialogue {{
-      margin: 18px 0; border-radius: 12px; padding: 14px 18px;
-      border-left: 4px solid; box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+      display: flex; align-items: flex-start; gap: 14px;
+      margin: 18px 0; border-radius: 14px; padding: 14px 18px;
+      border-left: 4px solid; box-shadow: 0 2px 10px rgba(0,0,0,0.035);
     }}
     .dialogue-yaruo {{ background: var(--yaruo-bg); border-color: var(--yaruo-border); }}
     .dialogue-yaranaio {{ background: var(--yaranaio-bg); border-color: var(--yaranaio-border); }}
-    .dlg-avatar {{ display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }}
+    .dlg-icon {{
+      width: 54px; height: 54px; border-radius: 50%; flex-shrink: 0;
+      object-fit: cover; background: #fff;
+      border: 2.5px solid var(--border); box-shadow: 0 2px 6px rgba(15,23,42,0.10);
+      margin-top: 2px;
+    }}
+    .dialogue-yaruo .dlg-icon {{ border-color: var(--yaruo-border); }}
+    .dialogue-yaranaio .dlg-icon {{ border-color: var(--yaranaio-border); }}
+    .dlg-main {{ min-width: 0; flex: 1; }}
+    .dlg-avatar {{ display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 5px; }}
     .dlg-kaomoji {{
       font-family: ui-monospace, Menlo, Consolas, monospace;
-      font-weight: 700; font-size: 13.5px; padding: 2px 8px;
+      font-weight: 700; font-size: 12.5px; padding: 1.5px 7px;
       border-radius: 6px; background: var(--surface); border: 1px solid var(--border);
     }}
     .dlg-name {{ font-size: 12.5px; font-weight: 800; }}
     .dialogue-yaruo .dlg-name {{ color: var(--yaruo-badge); }}
     .dialogue-yaranaio .dlg-name {{ color: var(--yaranaio-badge); }}
     .dlg-bubble {{ font-size: 15px; }}
+    .brand-icon {{
+      width: 28px; height: 28px; border-radius: 50%; object-fit: cover;
+      border: 1.5px solid var(--yaruo-border); flex-shrink: 0;
+    }}
 
     .callout {{
       margin: 18px 0; padding: 14px 18px; border-radius: 10px;
@@ -635,6 +660,8 @@ def main():
       }}
       .sidebar.open {{ display: block; }}
       .edition-pill {{ display: none; }}
+      .dialogue {{ gap: 10px; padding: 12px 13px; }}
+      .dlg-icon {{ width: 42px; height: 42px; }}
     }}
   </style>
 </head>
@@ -643,6 +670,7 @@ def main():
   <header class="topbar">
     <div class="topbar-left">
       <button id="menu-toggle" class="btn">☰ 目次</button>
+      <img class="brand-icon" src="images/avatar_yaruo.png" alt="やる夫" width="28" height="28">
       <span class="brand">やる夫で学ぶ高速メモリ I/O【全10章】</span>
       <span class="edition-pill">OPEN EDITION (GENERIC CMOS)</span>
     </div>
