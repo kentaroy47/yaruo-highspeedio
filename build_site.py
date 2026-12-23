@@ -823,7 +823,6 @@ def build_shell(page_title, sidebar_html, main_html, active_file, include_mermai
       <a class="brand-link" href="index.html">
         <span class="brand">やる夫で学ぶ高速メモリ I/O【全10章】</span>
       </a>
-      <span class="edition-pill">OPEN EDITION</span>
     </div>
     <div class="topbar-actions">
       {all_btn}
