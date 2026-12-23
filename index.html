@@ -423,7 +423,7 @@
     <main class="content">
       <h1 class="doc-title">やる夫で学ぶ高速メモリ I/O【全10章】</h1>
 <p class="doc-subtitle">── 伝送線路とパッケージ寄生から CMOS 回路設計、DDR1〜DDR5・LPDDR5X・GDDR7・HBM4 まで ──</p>
-<div class="callout callout-note"><div class="callout-badge">NOTE</div><p class="md-p"><strong>この読み物について（図・波形 17 枚／JEDEC 規格・IEEE 一次論文引用付き）</strong></p>
+<div class="callout callout-note"><div class="callout-badge">NOTE</div><p class="md-p"><strong>この読み物について（図・波形 18 枚／JEDEC 規格・IEEE 一次論文引用付き）</strong></p>
 <ul class="md-list"><li><strong>やる夫 <code>（　＾ω＾）</code></strong>：デジタルの <code>0 / 1</code> と基本の Verilog くらいしか知らない初心者。</li><li><strong>やらない夫 <code>（　´_ゝ</code>）`</strong>：高速メモリ I/O の回路屋。物理とトランジスタ設計の本筋を淡々と解説する。</li><li><strong>長門有希 <code>川 ﾟ -ﾟ)</code></strong>：数式・数値計算・JEDEC 規格・歴史データの係。</li><li><strong>できる夫 <code>（　･∀･）</code></strong>：デジタル寄りの若手。中級者がやりがちな設計案を出してアナログの現実を踏む役。</li><li><strong>涼宮ハルヒ <code>ﾘ*´∀｀)</code></strong>：「で、結局どうすりゃ速くなるのよ」と話を前へ転がす進行役。</li><li><strong>※公開版について</strong>：特定ファウンドリや非公開 PDK に依存する情報は含まず、汎用 FR-4 基板電磁界モデル・物理チャネル解析モデル・標準 CMOS 回路と公知文献・JEDEC 規格で構成しています。</li></ul></div>
 <hr class="section-divider">
     <div class="cast-grid">
@@ -473,7 +473,7 @@ flowchart LR
 <a class="chap-card" href="ch05.html"><div class="chap-num">Chapter 05</div><div class="chap-name">第5章：DDR4 <code>POD12</code> の回路屋視点（2014〜）</div><div class="chap-sub"><code>SSTL-15</code> と <code>POD12</code> の直流電流比較・<code>DBI</code>・PD の非線形性・6-bit <code>VrefDQ</code> DAC・<code>Bank Group</code></div></a>
 <a class="chap-card" href="ch06.html"><div class="chap-num">Chapter 06</div><div class="chap-name">第6章：DDR4 PHY トランジスタ設計（前編：TX / RX）</div><div class="chap-sub">4 大アナログ回路図・初心者向け FFE/CTLE/StrongARM 動作図・<code>StrongARM</code> の 4 段階動作とキックバック・<code>0.8V</code> 負荷 <code>CTLE</code></div></a>
 <a class="chap-card" href="ch07.html"><div class="chap-num">Chapter 07</div><div class="chap-name">第7章：DDR4 PHY トランジスタ設計（後編：CLK / DQS）</div><div class="chap-sub"><code>Ring PLL</code> と Gardner 限界・<code>64-Step CML PI</code> の回路図と INL・鏡面レイアウト・グリッチフリー <code>DQS Gate</code></div></a>
-<a class="chap-card" href="ch08.html"><div class="chap-num">Chapter 08</div><div class="chap-name">第8章：回路屋のサインオフ流儀とコントローラ協調（<code>DFI 4.0</code>）</div><div class="chap-sub">コントローラと PHY の境界（<code>DFI 4.0</code>）・異電源 I/O リング分離・<code>BER=10⁻¹⁶</code> Dual-Dirac バスタブ</div></a>
+<a class="chap-card" href="ch08.html"><div class="chap-num">Chapter 08</div><div class="chap-name">第8章：回路屋のサインオフ流儀とコントローラ協調（<code>DFI 4.0</code>）</div><div class="chap-sub">コントローラと PHY の境界（<code>DFI 4.0</code>）・異電源 I/O リング分離・<strong>バスタブカーブの見方</strong>と <code>BER=10⁻¹⁶</code> 外挿</div></a>
 <a class="chap-card" href="ch09.html"><div class="chap-num">Chapter 09</div><div class="chap-name">第9章：DDR5 <code>DFE</code> と LPDDR5 / 5X <code>LVSTL + WCK</code> の回路屋視点</div><div class="chap-sub"><code>DFE</code> がノイズを増幅しない理由・Half-Rate＋<code>1st-Tap</code> 投機展開・<code>LPDDR5 (0.5V/1.05V)</code> の動作点と <code>WCK</code></div></a>
 <a class="chap-card" href="ch10.html"><div class="chap-num">Chapter 10</div><div class="chap-name">第10章：帯域の極限 <code>GDDR7 (PAM3)</code> ＆ <code>HBM4 (2048-bit)</code></div><div class="chap-sub"><code>36 Gbps</code> ナイキスト比較・Pelgrom 面積 <code>8× vs 27×</code>・HBM4 微細配線の分布 RC 物理・比較表・演習・参考文献</div></a>
 <a class="chap-card" href="appendix.html"><div class="chap-num">Appendix</div><div class="chap-name">全世代比較表・卒業実戦ドリル（全10問）・参考文献</div><div class="chap-sub">DDR1〜HBM4 パラメータ一覧、折りたたみ解答付き実戦演習、JEDEC / IEEE 一次論文リスト</div></a></div>
