@@ -413,7 +413,12 @@ $$H(s) = \underbrace{\frac{g_m R_L}{1 + g_m R_{\text{deg}}/2}}_{A_{\text{DC}}} \
 
 > [!TIP]
 > **📜 業界小話：過去〜現在のメモリ通信 PHY は誰がリードしているのか？**
-> - **1990〜2000年代（概念を創った時代）**：**Rambus** と **Stanford 勢（Mark Horowitz / William Dally 研究室）** が伝送線路・DLL/PI・TX FFE・DFE・PAM4 の基礎を切り拓き、**Intel・IBM・東芝・Samsung** が実シリコンへ落とし込んだ。
+> - **1990〜2000年代（基礎を創った時代）**：**Rambus** と **Stanford 勢（Mark Horowitz / William Dally 研究室）** が伝送線路・DLL/PI・TX FFE・DFE・PAM4 の基礎を切り拓き、**Intel・IBM・東芝・Samsung** が実シリコンへ落とし込んだ。
+> - **2010年代（用途別の 4 大分岐 ＆ 外販 IP 集約の時代）**：
+>   - **スマホ LPDDR4/4X/5 革命**：**Apple（A シリーズ内製 PHY）・Qualcomm・Samsung** が主導し、`LVSTL` 極小振幅終端や `FSP` 瞬時切替で省電力 I/O を一気に進化させた。
+>   - **サーバ DDR4（POD12）＆ バッファチップ**：**Intel** と DRAM 3 強が POD12・VrefDQ 学習を普及させ、DIMM バッファ（RCD/DB）では **IDT（現 Renesas）・Montage・Rambus** が台頭。
+>   - **HBM1/2 ＆ GDDR5X/6 の幕開け**：**AMD × SK hynix** が HBM1 を切り拓き、続く **HBM2（2016）** では **Samsung** 量産と **NVIDIA（P100/V100）** の 2.5D シリコンインターポーザ採用で AI 時代の原型が完成。並列で **Micron / Samsung / SK hynix** と GPU 勢が GDDR5X/GDDR6（14–16 Gbps）へ到達。
+>   - **外販 IP の 2 強集約**：**Cadence が 2010 年に Denali を買収**して **Synopsys** との 2 強体制が確立。一方 Rambus は 2010–2013 年に DRAM 3 社と和解し、2016 年の Snowbush 買収を経て高速 IP・サーバチップ路線へ転換した。
 > - **現在（2024–2026：3 層でリードする時代）**：
 >   1. **外販ハード PHY IP の 2 大巨頭**：**Synopsys** と **Cadence** が DDR5 / LPDDR5X / GDDR7 / HBM4 の先端ノード PHY IP 市場を牽引（特に **Cadence は 2023 年に Rambus の SerDes・メモリ PHY IP 事業を買収**して体制を一気に強化）。
 >   2. **Rambus の現在地**：アナログ PHY IP 売却後は、データセンター向け **DDR5 サーバ DIMM チップセット（RCD / MRCD / MDB / PMIC）** と **HBM4/HBM4E デジタルコントローラ IP** のトッププレイヤーとして存在感を発揮している。
