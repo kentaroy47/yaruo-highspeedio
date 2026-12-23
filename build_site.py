@@ -9,8 +9,7 @@ Generates from ddr_memory_io_textbook.md:
 
 Features:
   - Build-Time KaTeX SSR (Node.js + katex.min.js, throwOnError: true -> ZERO raw $ leaks!)
-  - Classic Yaruo-DSP inspired 3-mode Icon Switcher persisted via localStorage:
-      pixel (default 32x32 retro pixel-art) / illust (vector avatars) / aa (kaomoji only)
+  - Multi-character Yaruo-thread dialogue cards (やる夫 / やらない夫 / 長門有希 / できる夫 / 涼宮ハルヒ)
   - Lightbox zooming with already KaTeX-rendered figcaption HTML
   - Responsive sticky sidebar TOC, reading progress bar, Dark/Light theme toggle
 """
@@ -268,15 +267,24 @@ def parse_markdown(md):
             continue
 
         # Speaker Dialogue Block (pure text + classic kaomoji badge, zero image icons)
-        m_spk = re.match(r'^`(.+)`\s*(やる夫|やらない夫)\s*$', stripped)
+        SPEAKER_RE = r'^`(.+)`\s*(やる夫|やらない夫|長門有希|長門|できる夫|涼宮ハルヒ|ハルヒ)\s*$'
+        m_spk = re.match(SPEAKER_RE, stripped)
         if m_spk:
             kaomoji = m_spk.group(1)
             speaker = m_spk.group(2)
-            role = "yaruo" if speaker == "やる夫" else "yaranaio"
-            badge = "やる夫（初学者）" if role == "yaruo" else "やらない夫（高速 I/O 回路屋）"
+            spk_map = {
+                "やる夫": ("yaruo", "やる夫"),
+                "やらない夫": ("yaranaio", "やらない夫"),
+                "長門": ("nagato", "長門有希"),
+                "長門有希": ("nagato", "長門有希"),
+                "できる夫": ("dekiruo", "できる夫"),
+                "ハルヒ": ("haruhi", "涼宮ハルヒ"),
+                "涼宮ハルヒ": ("haruhi", "涼宮ハルヒ"),
+            }
+            role, badge = spk_map[speaker]
             i += 1
             body_lines = []
-            while i < n and lines[i].strip() and not re.match(r'^(#{1,3}\s|```|!\[|\$\$|>|---|\||`.+`\s*(やる夫|やらない夫)\s*$|[-*]\s|\d+\.\s)', lines[i].strip()):
+            while i < n and lines[i].strip() and not re.match(r'^(#{1,3}\s|```|!\[|\$\$|>|---|\||`.+`\s*(やる夫|やらない夫|長門有希|長門|できる夫|涼宮ハルヒ|ハルヒ)\s*$|[-*]\s|\d+\.\s)', lines[i].strip()):
                 body_lines.append(lines[i].strip())
                 i += 1
             body_html = "<br>".join(format_inline(bl) for bl in body_lines)
@@ -320,7 +328,7 @@ def parse_markdown(md):
             continue
 
         p_lines = []
-        while i < n and lines[i].strip() and not re.match(r'^(#{1,3}\s|```|!\[|\$\$|>|---|\||`.+`\s*(やる夫|やらない夫)\s*$|[-*]\s|\d+\.\s|<details>)', lines[i].strip()):
+        while i < n and lines[i].strip() and not re.match(r'^(#{1,3}\s|```|!\[|\$\$|>|---|\||`.+`\s*(やる夫|やらない夫|長門有希|長門|できる夫|涼宮ハルヒ|ハルヒ)\s*$|[-*]\s|\d+\.\s|<details>)', lines[i].strip()):
             p_lines.append(lines[i].strip())
             i += 1
         out.append(f'<p class="md-p">{"<br>".join(format_inline(pl) for pl in p_lines)}</p>')
@@ -366,6 +374,15 @@ SHARED_CSS = """
       --yaranaio-bg: #eef2ff;
       --yaranaio-border: #4f46e5;
       --yaranaio-badge: #3730a3;
+      --nagato-bg: #f5f3ff;
+      --nagato-border: #8b5cf6;
+      --nagato-badge: #6d28d9;
+      --dekiruo-bg: #ecfdf5;
+      --dekiruo-border: #10b981;
+      --dekiruo-badge: #047857;
+      --haruhi-bg: #fff1f2;
+      --haruhi-border: #f43f5e;
+      --haruhi-badge: #be123c;
       --code-bg: #0f172a;
       --code-fg: #e2e8f0;
       --inline-code-bg: #e2e8f0;
@@ -387,6 +404,15 @@ SHARED_CSS = """
       --yaranaio-bg: #171d36;
       --yaranaio-border: #6366f1;
       --yaranaio-badge: #a5b4fc;
+      --nagato-bg: #1f1735;
+      --nagato-border: #8b5cf6;
+      --nagato-badge: #c4b5fd;
+      --dekiruo-bg: #0e241d;
+      --dekiruo-border: #10b981;
+      --dekiruo-badge: #6ee7b7;
+      --haruhi-bg: #2b1319;
+      --haruhi-border: #f43f5e;
+      --haruhi-badge: #fda4af;
       --code-bg: #020617;
       --code-fg: #e2e8f0;
       --inline-code-bg: #1e293b;
@@ -517,17 +543,20 @@ SHARED_CSS = """
 
     /* Cover Cast & Chapter Cards */
     .cast-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 14px; margin: 20px 0 24px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px; margin: 18px 0 24px;
     }
     .cast-card {
-      padding: 14px 16px;
+      padding: 13px 15px;
       border-radius: 12px; border: 1px solid var(--border);
     }
     .cast-card.yaruo { background: var(--yaruo-bg); border-color: var(--yaruo-border); }
     .cast-card.yaranaio { background: var(--yaranaio-bg); border-color: var(--yaranaio-border); }
-    .cast-title { font-weight: 800; font-size: 14px; margin-bottom: 4px; }
-    .cast-desc { font-size: 12.8px; color: var(--text-muted); line-height: 1.5; }
+    .cast-card.nagato { background: var(--nagato-bg); border-color: var(--nagato-border); }
+    .cast-card.dekiruo { background: var(--dekiruo-bg); border-color: var(--dekiruo-border); }
+    .cast-card.haruhi { background: var(--haruhi-bg); border-color: var(--haruhi-border); }
+    .cast-title { font-weight: 800; font-size: 13.8px; margin-bottom: 4px; }
+    .cast-desc { font-size: 12.5px; color: var(--text-muted); line-height: 1.55; }
 
     .hero-actions {
       display: flex; gap: 12px; flex-wrap: wrap; margin: 18px 0 26px;
@@ -572,23 +601,29 @@ SHARED_CSS = """
     .pager-dir { font-size: 11px; font-weight: 800; color: var(--text-muted); margin-bottom: 3px; }
     .pager-title { font-size: 13.5px; font-weight: 700; line-height: 1.35; }
 
-    /* Speech Cards: やる夫 & やらない夫 */
+    /* Speech Cards: 5-character Yaruo-thread style */
     .dialogue {
-      margin: 18px 0; border-radius: 12px; padding: 14px 18px;
-      border-left: 4px solid; box-shadow: 0 2px 10px rgba(0,0,0,0.035);
+      margin: 12px 0; border-radius: 11px; padding: 11px 16px;
+      border-left: 4px solid; box-shadow: 0 1px 8px rgba(0,0,0,0.03);
     }
     .dialogue-yaruo { background: var(--yaruo-bg); border-color: var(--yaruo-border); }
     .dialogue-yaranaio { background: var(--yaranaio-bg); border-color: var(--yaranaio-border); }
-    .dlg-avatar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
+    .dialogue-nagato { background: var(--nagato-bg); border-color: var(--nagato-border); }
+    .dialogue-dekiruo { background: var(--dekiruo-bg); border-color: var(--dekiruo-border); }
+    .dialogue-haruhi { background: var(--haruhi-bg); border-color: var(--haruhi-border); }
+    .dlg-avatar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 4px; }
     .dlg-kaomoji {
       font-family: "MS PGothic", "ＭＳ Ｐゴシック", ui-monospace, Menlo, Consolas, monospace;
-      font-weight: 700; font-size: 13px; padding: 1.5px 8px;
+      font-weight: 700; font-size: 13px; padding: 1px 7px;
       border-radius: 6px; background: var(--surface); border: 1px solid var(--border);
     }
     .dlg-name { font-size: 12.5px; font-weight: 800; }
     .dialogue-yaruo .dlg-name { color: var(--yaruo-badge); }
     .dialogue-yaranaio .dlg-name { color: var(--yaranaio-badge); }
-    .dlg-bubble { font-size: 15px; }
+    .dialogue-nagato .dlg-name { color: var(--nagato-badge); }
+    .dialogue-dekiruo .dlg-name { color: var(--dekiruo-badge); }
+    .dialogue-haruhi .dlg-name { color: var(--haruhi-badge); }
+    .dlg-bubble { font-size: 15px; line-height: 1.72; }
 
     .callout {
       margin: 18px 0; padding: 14px 18px; border-radius: 10px;
@@ -888,12 +923,24 @@ def main():
     cast_html = """
     <div class="cast-grid">
       <div class="cast-card yaruo">
-        <div class="cast-title"><code>（　＾ω＾）</code> やる夫（初学者）</div>
-        <div class="cast-desc">デジタルの 0/1 と基本の Verilog しか知らない生徒役。読者の素朴な疑問を代弁して容赦なくツッコミを入れる。</div>
+        <div class="cast-title"><code>（　＾ω＾）</code> やる夫</div>
+        <div class="cast-desc">Verilog と 0/1 くらいしか知らない初心者。素朴な疑問をそのままぶつける。</div>
       </div>
       <div class="cast-card yaranaio">
-        <div class="cast-title"><code>（　´_ゝ`）</code> やらない夫（高速 I/O 回路屋）</div>
-        <div class="cast-desc">アナログ／ミックスドシグナルの現役解説役。波形・回路図・一次論文と歴史小話で物理の芯まで案内する。</div>
+        <div class="cast-title"><code>（　´_ゝ`）</code> やらない夫</div>
+        <div class="cast-desc">高速メモリ I/O の回路屋。淡々と現実の物理とトランジスタ設計を説明する。</div>
+      </div>
+      <div class="cast-card nagato">
+        <div class="cast-title"><code>川 ﾟ -ﾟ)</code> 長門有希</div>
+        <div class="cast-desc">数式・物理定数・JEDEC 規格・歴史データの係。無表情で的確な数字を置いていく。</div>
+      </div>
+      <div class="cast-card dekiruo">
+        <div class="cast-title"><code>（　･∀･）</code> できる夫</div>
+        <div class="cast-desc">ちょい自信家なデジタル寄り若手。一見もっともらしい案を出してアナログの罠を踏む役。</div>
+      </div>
+      <div class="cast-card haruhi">
+        <div class="cast-title"><code>ﾘ*´∀｀)</code> 涼宮ハルヒ</div>
+        <div class="cast-desc">細かい理屈より「で、結局どうすりゃ速いのよ」と話を前に転がす突撃隊長。</div>
       </div>
     </div>
     <div class="hero-actions">
