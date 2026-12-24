@@ -1165,7 +1165,8 @@ def main():
         parts.append('<hr class="sidebar-sep">')
         parts.append('<a class="toc-link" href="all.html">📄 全章まとめ表示（検索用）</a>')
         parts.append('<hr class="sidebar-sep">')
-        parts.append('<div class="sidebar-title">Series / 姉妹編（全4冊）</div>')
+        parts.append('<div class="sidebar-title">Series / 姉妹編（全5冊）</div>')
+        parts.append('<a class="toc-link" href="https://keio-csg.github.io/zundamon-analog/" target="_blank" rel="noopener">🎛️ ずんだもんと学ぶアナログ回路 ↗</a>')
         parts.append('<a class="toc-link" href="https://kentaroy47.github.io/yaruo-cpu-circuit/" target="_blank" rel="noopener">⚙️ CPU 回路編【全10章】↗</a>')
         parts.append('<a class="toc-link" href="https://kentaroy47.github.io/yaruo-dl-accelerator/" target="_blank" rel="noopener">🤖 DL アクセラレータ編【全10章】↗</a>')
         parts.append('<a class="toc-link" href="https://kentaroy47.github.io/thermodynamic-computing/" target="_blank" rel="noopener">🌡️ Thermodynamic Computing 編【全8章】↗</a>')
@@ -1207,7 +1208,7 @@ def main():
       <a class="btn" href="appendix.html">📊 全世代比較表 ＆ 卒業ドリル（20問）</a>
       <a class="btn" href="all.html">📄 全章 1 ページで開く（Ctrl+F 検索）</a>
     </div>
-    <div class="callout callout-note" style="margin-top:16px"><div class="callout-badge">SERIES / やる夫ハードウェア回路シリーズ（全4冊）</div><p class="md-p">姉妹編の <a href="https://kentaroy47.github.io/yaruo-cpu-circuit/" target="_blank" rel="noopener">⚙️ CPU 回路編【全10章】</a>・<a href="https://kentaroy47.github.io/yaruo-dl-accelerator/" target="_blank" rel="noopener">🤖 DL アクセラレータ編【全10章】</a>・<a href="https://kentaroy47.github.io/thermodynamic-computing/" target="_blank" rel="noopener">🌡️ Thermodynamic Computing 編【全8章】</a> もあわせてどうぞ！</p></div>
+    <div class="callout callout-note" style="margin-top:16px"><div class="callout-badge">SERIES / 回路教科書シリーズ（全5冊）</div><p class="md-p">姉妹編の <a href="https://keio-csg.github.io/zundamon-analog/" target="_blank" rel="noopener">🎛️ ずんだもんと学ぶアナログ回路</a>・<a href="https://kentaroy47.github.io/yaruo-cpu-circuit/" target="_blank" rel="noopener">⚙️ CPU 回路編【全10章】</a>・<a href="https://kentaroy47.github.io/yaruo-dl-accelerator/" target="_blank" rel="noopener">🤖 DL アクセラレータ編【全10章】</a>・<a href="https://kentaroy47.github.io/thermodynamic-computing/" target="_blank" rel="noopener">🌡️ Thermodynamic Computing 編【全8章】</a> もあわせてどうぞ！</p></div>
     """
 
     cards = ['<h2 class="chapter-h2">各章メニュー（第 0 章〜第 10 章 ＋ 付録）</h2><div class="chap-grid">']
@@ -1278,7 +1279,8 @@ def main():
         all_sidebar_parts.append(f'<a class="toc-link" href="#{sid}">{html.escape(t)}</a>')
     all_sidebar_parts.extend([
         '<hr class="sidebar-sep">',
-        '<div class="sidebar-title">Series / 姉妹編（全4冊）</div>',
+        '<div class="sidebar-title">Series / 姉妹編（全5冊）</div>',
+        '<a class="toc-link" href="https://keio-csg.github.io/zundamon-analog/" target="_blank" rel="noopener">🎛️ ずんだもんと学ぶアナログ回路 ↗</a>',
         '<a class="toc-link" href="https://kentaroy47.github.io/yaruo-cpu-circuit/" target="_blank" rel="noopener">⚙️ CPU 回路編【全10章】↗</a>',
         '<a class="toc-link" href="https://kentaroy47.github.io/yaruo-dl-accelerator/" target="_blank" rel="noopener">🤖 DL アクセラレータ編【全10章】↗</a>',
         '<a class="toc-link" href="https://kentaroy47.github.io/thermodynamic-computing/" target="_blank" rel="noopener">🌡️ Thermodynamic Computing 編【全8章】↗</a>',
