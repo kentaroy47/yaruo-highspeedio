@@ -142,13 +142,19 @@ def format_inline_simple(text):
     text = re.sub(r'(?<!\*)\*([^*]+)\*(?!\*)', r'<em>\1</em>', text)
     return text
 
-def parse_markdown(md):
+def parse_markdown(md, include_chap_toc=False):
     lines = md.splitlines()
     out = []
     toc = []
+    sub_toc = []
+    tip_toc = []
+    demo_toc = []
     i = 0
     n = len(lines)
     sec_counter = 0
+    sub_counter = 0
+    tip_counter = 0
+    toc_insert_idx = None
 
     def is_table_sep(line):
         return bool(re.match(r'^\s*\|?[\s:\-]+\|[\s:\-|]+\|?\s*$', line))
@@ -178,8 +184,9 @@ def parse_markdown(md):
             assert demo_id in DEMO_SPECS, f"Unknown demo directive: {demo_id}"
             spec = DEMO_SPECS[demo_id]
             used_demos.append(demo_id)
+            demo_toc.append((f"demo-{demo_id}", spec["title"]))
             out.append(
-                f'<details class="demo-card" data-demo="{demo_id}"{open_attr}>'
+                f'<details id="demo-{demo_id}" class="demo-card" data-demo="{demo_id}"{open_attr}>'
                 f'<summary>'
                 f'<span class="demo-badge">🧪 動かして体感</span>'
                 f'<span class="demo-title">{html.escape(spec["title"])}</span>'
@@ -262,7 +269,16 @@ def parse_markdown(md):
             inner_html, _, inner_demos = parse_markdown("\n".join(q_lines))
             used_demos.extend(inner_demos)
             label_map = {"note": "NOTE", "tip": "HISTORY / 小話", "important": "IMPORTANT", "warning": "WARNING", "caution": "CAUTION"}
-            out.append(f'<div class="callout callout-{alert_type}"><div class="callout-badge">{label_map[alert_type]}</div>{inner_html}</div>')
+            extra_id = ""
+            if alert_type == "tip":
+                tip_counter += 1
+                tid = f"history-{tip_counter}"
+                extra_id = f' id="{tid}"'
+                first_t = q_lines[0] if q_lines else "歴史小話"
+                m_bt = re.search(r'\*\*([^*]+)\*\*', first_t)
+                tip_lbl = m_bt.group(1).strip() if m_bt else "歴史小話"
+                tip_toc.append((tid, tip_lbl))
+            out.append(f'<div{extra_id} class="callout callout-{alert_type}"><div class="callout-badge">{label_map[alert_type]}</div>{inner_html}</div>')
             continue
 
         m_h = re.match(r'^(#{1,3})\s+(.*)$', stripped)
@@ -280,11 +296,18 @@ def parse_markdown(md):
                     clean_toc = re.sub(r'[`*]', '', raw_title)
                     toc.append((sid, clean_toc))
                     out.append(f'<h2 id="{sid}" class="chapter-h2">{format_inline(raw_title)}</h2>')
+                    if include_chap_toc and toc_insert_idx is None:
+                        toc_insert_idx = len(out)
             else:
                 if raw_title.startswith("──"):
                     out.append(f'<p class="chapter-tagline">{format_inline(raw_title)}</p>')
+                    if include_chap_toc and toc_insert_idx == len(out) - 1:
+                        toc_insert_idx = len(out)
                 else:
-                    out.append(f'<h3 class="chapter-h3">{format_inline(raw_title)}</h3>')
+                    sub_counter += 1
+                    sub_id = f"sub-{sub_counter}"
+                    sub_toc.append((sub_id, raw_title))
+                    out.append(f'<h3 id="{sub_id}" class="chapter-h3">{format_inline(raw_title)}</h3>')
             i += 1
             continue
 
@@ -397,6 +420,26 @@ def parse_markdown(md):
             p_lines.append(lines[i].strip())
             i += 1
         out.append(f'<p class="md-p">{"<br>".join(format_inline(pl) for pl in p_lines)}</p>')
+
+    if include_chap_toc and (sub_toc or demo_toc or tip_toc):
+        items_html = []
+        for sid, title_raw in sub_toc:
+            items_html.append(f'<li><a href="#{sid}">{format_inline(title_raw)}</a></li>')
+        extras_html = []
+        for did, dtitle in demo_toc:
+            extras_html.append(f'<a class="chap-toc-pill demo" href="#{did}">🧪 {html.escape(dtitle)}</a>')
+        for tid, ttitle in tip_toc:
+            extras_html.append(f'<a class="chap-toc-pill tip" href="#{tid}">{format_inline(ttitle)}</a>')
+        extras_block = f'<div class="chap-toc-extras">{"".join(extras_html)}</div>' if extras_html else ""
+        toc_card = (
+            '<nav class="chap-toc" aria-label="この章の目次">'
+            '<div class="chap-toc-title">📑 この章の目次（クリックで各節へジャンプ）</div>'
+            f'<ul class="chap-toc-list">{"".join(items_html)}</ul>'
+            f'{extras_block}'
+            '</nav>'
+        )
+        pos = toc_insert_idx if toc_insert_idx is not None else 0
+        out.insert(pos, toc_card)
 
     return "\n".join(out), toc, used_demos
 
@@ -592,7 +635,30 @@ SHARED_CSS = """
       font-size: 14px; font-weight: 700; color: var(--accent);
       margin: -2px 0 18px;
     }
-    .chapter-h3 { font-size: 17.5px; margin: 28px 0 10px; color: var(--text); }
+    .chapter-h3 { font-size: 17.5px; margin: 28px 0 10px; color: var(--text); scroll-margin-top: 76px; }
+    .demo-card, .callout-tip { scroll-margin-top: 76px; }
+    .chap-toc {
+      margin: 14px 0 26px; padding: 15px 18px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-left: 4px solid var(--accent); border-radius: 12px;
+    }
+    .chap-toc-title { font-size: 12.5px; font-weight: 800; color: var(--accent); margin-bottom: 9px; letter-spacing: 0.02em; }
+    .chap-toc-list { margin: 0; padding-left: 20px; display: grid; gap: 5px; }
+    .chap-toc-list li { font-size: 13.5px; line-height: 1.5; }
+    .chap-toc-list a { color: var(--text); font-weight: 600; text-decoration: none; }
+    .chap-toc-list a:hover { color: var(--accent); text-decoration: underline; }
+    .chap-toc-extras { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 11px; padding-top: 10px; border-top: 1px dashed var(--border); }
+    .chap-toc-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+      text-decoration: none; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); transition: all 0.15s;
+    }
+    .chap-toc-pill:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; }
+    .chap-toc-pill.demo { border-color: #38bdf8; color: #0369a1; background: #f0f9ff; }
+    [data-theme="dark"] .chap-toc-pill.demo { border-color: #0284c7; color: #7dd3fc; background: #082f49; }
+    .chap-toc-pill.tip { border-color: #34d399; color: #047857; background: #ecfdf5; }
+    [data-theme="dark"] .chap-toc-pill.tip { border-color: #059669; color: #6ee7b7; background: #064e3b; }
     .section-divider { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
     .md-p { margin: 12px 0; }
     .md-list { margin: 10px 0 16px; padding-left: 24px; }
@@ -1098,6 +1164,12 @@ def main():
             parts.append(f'<a class="{cls}" href="{fn}">{html.escape(lbl)}</a>')
         parts.append('<hr class="sidebar-sep">')
         parts.append('<a class="toc-link" href="all.html">📄 全章まとめ表示（検索用）</a>')
+        parts.append('<hr class="sidebar-sep">')
+        parts.append('<div class="sidebar-title">Series / 姉妹編（全4冊）</div>')
+        parts.append('<a class="toc-link" href="https://kentaroy47.github.io/yaruo-cpu-circuit/" target="_blank" rel="noopener">⚙️ CPU 回路編【全10章】↗</a>')
+        parts.append('<a class="toc-link" href="https://kentaroy47.github.io/yaruo-dl-accelerator/" target="_blank" rel="noopener">🤖 DL アクセラレータ編【全10章】↗</a>')
+        parts.append('<a class="toc-link" href="https://kentaroy47.github.io/thermodynamic-computing/" target="_blank" rel="noopener">🌡️ Thermodynamic Computing 編【全8章】↗</a>')
+        parts.append('<a class="toc-link" href="https://kentaroy47.github.io/">← kentaroy47.github.io</a>')
         return "\n".join(parts)
 
     pages_raw = {}
@@ -1135,6 +1207,7 @@ def main():
       <a class="btn" href="appendix.html">📊 全世代比較表 ＆ 卒業ドリル（20問）</a>
       <a class="btn" href="all.html">📄 全章 1 ページで開く（Ctrl+F 検索）</a>
     </div>
+    <div class="callout callout-note" style="margin-top:16px"><div class="callout-badge">SERIES / やる夫ハードウェア回路シリーズ（全4冊）</div><p class="md-p">姉妹編の <a href="https://kentaroy47.github.io/yaruo-cpu-circuit/" target="_blank" rel="noopener">⚙️ CPU 回路編【全10章】</a>・<a href="https://kentaroy47.github.io/yaruo-dl-accelerator/" target="_blank" rel="noopener">🤖 DL アクセラレータ編【全10章】</a>・<a href="https://kentaroy47.github.io/thermodynamic-computing/" target="_blank" rel="noopener">🌡️ Thermodynamic Computing 編【全8章】</a> もあわせてどうぞ！</p></div>
     """
 
     cards = ['<h2 class="chapter-h2">各章メニュー（第 0 章〜第 10 章 ＋ 付録）</h2><div class="chap-grid">']
@@ -1165,7 +1238,7 @@ def main():
     # 2. Chapter pages: ch00.html .. ch10.html
     for pos, (cnum, ctitle, sec_md) in enumerate(chapters, 1):
         fname = f"ch{cnum:02d}.html"
-        ch_body, _, ch_demos = parse_markdown(sec_md)
+        ch_body, _, ch_demos = parse_markdown(sec_md, include_chap_toc=True)
         crumb = f'<div class="breadcrumb"><a href="index.html">表紙・目次</a> <span>/</span> <span>第 {cnum} 章</span></div>'
         prev_item = nav_pages[pos - 1]
         next_item = nav_pages[pos + 1]
@@ -1177,11 +1250,20 @@ def main():
 
     # 3. Appendix page: appendix.html
     app_md = "\n\n---\n\n".join(sec_md for _, sec_md in appendix_secs)
-    app_body, _, app_demos = parse_markdown(app_md)
+    app_body, app_toc, app_demos = parse_markdown(app_md)
+    app_toc_html = ""
+    if app_toc:
+        app_items = "".join(f'<li><a href="#{sid}">{html.escape(t)}</a></li>' for sid, t in app_toc)
+        app_toc_html = (
+            '<nav class="chap-toc" aria-label="このページの目次">'
+            '<div class="chap-toc-title">📑 このページの目次（クリックで各セクションへジャンプ）</div>'
+            f'<ul class="chap-toc-list">{app_items}</ul>'
+            '</nav>'
+        )
     app_crumb = '<div class="breadcrumb"><a href="index.html">表紙・目次</a> <span>/</span> <span>付録（比較表・演習・参考文献）</span></div>'
     app_pager = build_pager(nav_pages[-2], None)
     pages_raw["appendix.html"] = build_shell(
-        "比較表・卒業ドリル・参考文献", make_multipage_sidebar("appendix.html"), app_crumb + app_body + app_pager,
+        "比較表・卒業ドリル・参考文献", make_multipage_sidebar("appendix.html"), app_crumb + app_toc_html + app_body + app_pager,
         "appendix.html", include_mermaid=False, include_demos=bool(app_demos)
     )
 
@@ -1194,6 +1276,14 @@ def main():
     ]
     for sid, t in all_toc:
         all_sidebar_parts.append(f'<a class="toc-link" href="#{sid}">{html.escape(t)}</a>')
+    all_sidebar_parts.extend([
+        '<hr class="sidebar-sep">',
+        '<div class="sidebar-title">Series / 姉妹編（全4冊）</div>',
+        '<a class="toc-link" href="https://kentaroy47.github.io/yaruo-cpu-circuit/" target="_blank" rel="noopener">⚙️ CPU 回路編【全10章】↗</a>',
+        '<a class="toc-link" href="https://kentaroy47.github.io/yaruo-dl-accelerator/" target="_blank" rel="noopener">🤖 DL アクセラレータ編【全10章】↗</a>',
+        '<a class="toc-link" href="https://kentaroy47.github.io/thermodynamic-computing/" target="_blank" rel="noopener">🌡️ Thermodynamic Computing 編【全8章】↗</a>',
+        '<a class="toc-link" href="https://kentaroy47.github.io/">← kentaroy47.github.io</a>',
+    ])
     pages_raw["all.html"] = build_shell(
         "全章まとめ表示", "\n".join(all_sidebar_parts), all_body, "all.html",
         include_mermaid=True, include_demos=bool(all_demos), body_class="all-page"

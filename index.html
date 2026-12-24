@@ -182,7 +182,30 @@
       font-size: 14px; font-weight: 700; color: var(--accent);
       margin: -2px 0 18px;
     }
-    .chapter-h3 { font-size: 17.5px; margin: 28px 0 10px; color: var(--text); }
+    .chapter-h3 { font-size: 17.5px; margin: 28px 0 10px; color: var(--text); scroll-margin-top: 76px; }
+    .demo-card, .callout-tip { scroll-margin-top: 76px; }
+    .chap-toc {
+      margin: 14px 0 26px; padding: 15px 18px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-left: 4px solid var(--accent); border-radius: 12px;
+    }
+    .chap-toc-title { font-size: 12.5px; font-weight: 800; color: var(--accent); margin-bottom: 9px; letter-spacing: 0.02em; }
+    .chap-toc-list { margin: 0; padding-left: 20px; display: grid; gap: 5px; }
+    .chap-toc-list li { font-size: 13.5px; line-height: 1.5; }
+    .chap-toc-list a { color: var(--text); font-weight: 600; text-decoration: none; }
+    .chap-toc-list a:hover { color: var(--accent); text-decoration: underline; }
+    .chap-toc-extras { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 11px; padding-top: 10px; border-top: 1px dashed var(--border); }
+    .chap-toc-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+      text-decoration: none; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); transition: all 0.15s;
+    }
+    .chap-toc-pill:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; }
+    .chap-toc-pill.demo { border-color: #38bdf8; color: #0369a1; background: #f0f9ff; }
+    [data-theme="dark"] .chap-toc-pill.demo { border-color: #0284c7; color: #7dd3fc; background: #082f49; }
+    .chap-toc-pill.tip { border-color: #34d399; color: #047857; background: #ecfdf5; }
+    [data-theme="dark"] .chap-toc-pill.tip { border-color: #059669; color: #6ee7b7; background: #064e3b; }
     .section-divider { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
     .md-p { margin: 12px 0; }
     .md-list { margin: 10px 0 16px; padding-left: 24px; }
@@ -531,6 +554,12 @@
 <a class="toc-link" href="appendix.html">📊 比較表・卒業ドリル(20問)・参考文献</a>
 <hr class="sidebar-sep">
 <a class="toc-link" href="all.html">📄 全章まとめ表示（検索用）</a>
+<hr class="sidebar-sep">
+<div class="sidebar-title">Series / 姉妹編（全4冊）</div>
+<a class="toc-link" href="https://kentaroy47.github.io/yaruo-cpu-circuit/" target="_blank" rel="noopener">⚙️ CPU 回路編【全10章】↗</a>
+<a class="toc-link" href="https://kentaroy47.github.io/yaruo-dl-accelerator/" target="_blank" rel="noopener">🤖 DL アクセラレータ編【全10章】↗</a>
+<a class="toc-link" href="https://kentaroy47.github.io/thermodynamic-computing/" target="_blank" rel="noopener">🌡️ Thermodynamic Computing 編【全8章】↗</a>
+<a class="toc-link" href="https://kentaroy47.github.io/">← kentaroy47.github.io</a>
     </nav>
     <main class="content">
       <h1 class="doc-title">やる夫で学ぶ高速メモリ I/O【全10章】</h1>
@@ -565,6 +594,7 @@
       <a class="btn" href="appendix.html">📊 全世代比較表 ＆ 卒業ドリル（20問）</a>
       <a class="btn" href="all.html">📄 全章 1 ページで開く（Ctrl+F 検索）</a>
     </div>
+    <div class="callout callout-note" style="margin-top:16px"><div class="callout-badge">SERIES / やる夫ハードウェア回路シリーズ（全4冊）</div><p class="md-p">姉妹編の <a href="https://kentaroy47.github.io/yaruo-cpu-circuit/" target="_blank" rel="noopener">⚙️ CPU 回路編【全10章】</a>・<a href="https://kentaroy47.github.io/yaruo-dl-accelerator/" target="_blank" rel="noopener">🤖 DL アクセラレータ編【全10章】</a>・<a href="https://kentaroy47.github.io/thermodynamic-computing/" target="_blank" rel="noopener">🌡️ Thermodynamic Computing 編【全8章】</a> もあわせてどうぞ！</p></div>
     <h2 id="sec-1" class="chapter-h2">全体ロードマップ：回路屋から見たメモリ I/O 進化の系譜</h2>
 <div class="mermaid-card"><div class="mermaid">
 flowchart LR
